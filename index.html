@@ -281,6 +281,7 @@ footer p{max-width:40em;font-size:15px}
     <div class="ctrl2">
      <div class="row"><label for="compra2" style="font-weight:600">Compra del equipo en la campaña</label><b id="lc2">—</b></div>
      <div class="rail"><input type="range" id="compra2" min="0" max="80000000" step="250000" value="36000000"><div class="notch" id="notch2">Equilibrio</div></div>
+     <div class="row"><label class="sw" for="sub2"><input type="checkbox" role="switch" id="sub2" checked> Con subvención ACES</label><span class="diff" id="diff2"></span></div>
     </div>
     <details class="tb"><summary>Ver los números del gráfico</summary><div class="scroll"><table id="tbl"></table></div></details>
    </div>
@@ -509,9 +510,10 @@ function update(){
  anim($('hres'),r,v=>(v>=0?'+':'')+money(v));
  $('hlab').textContent=r>=0?'de superávit para el campo':'de déficit para el campo';
  $('lc').textContent=money(S.compra);
- $('sub').checked=S.sub;
+ $('sub').checked=S.sub;$('sub2').checked=S.sub;
  const beW=S.sub?M.be:Mo.be,beN=S.sub?Mo.be:M.be;
  $('diff').textContent=(isFinite(beW)&&isFinite(beN))?(S.sub?`Sin subvención, el equilibrio sube a ${mill(beN)}`:`Con subvención, bajaría a ${mill(beW)}`):'';
+ $('diff2').textContent=$('diff').textContent;
  // chart texts
  anim($('hbe'),ok?M.be:0,v=>ok?money(v):'No se alcanza');
  anim($('hbe2'),ok?M.be/Math.max(1,S.n):0,v=>ok?money(v):'—');
@@ -578,7 +580,7 @@ $('cmpf').addEventListener('change',e=>{if(e.target.name==='modo'){if(e.target.v
 $('cmp').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return;if(e.target.id==='f_compra')S.compra=v;else{const i=+e.target.id.slice(4);S.mv=mv(Math.max(1,S.meses));S.mv[i]=v;S.compra=S.mv.reduce((a,b)=>a+b,0)}update()});
 $('fields').addEventListener('input',e=>{const k=e.target.id.slice(2);if(e.target.type==='text'){S[k]=e.target.value;save();return}const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){S[k]=k==='meses'||k==='n'?Math.max(1,Math.round(v)):v;if(k==='meses')renderCompra();update()}});
 $('reset').addEventListener('click',()=>{S={...DEF,mv:[]};buildFields();renderCompra();update()});
-$('sub').addEventListener('change',e=>{S.sub=e.target.checked;update()});
+for(const id of ['sub','sub2'])$(id).addEventListener('change',e=>{S.sub=e.target.checked;update()});
 rng.addEventListener('input',()=>{setTotal(+rng.value);update()});
 rng2.addEventListener('input',()=>{setTotal(+rng2.value);update()});
 let drag=false;
