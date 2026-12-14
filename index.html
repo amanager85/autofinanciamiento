@@ -192,6 +192,26 @@ legend{font-family:var(--d);font-weight:700;font-size:24px;padding:0;margin-bott
 .pmsg{font-size:14px;color:#9CC3C4;margin-top:10px;min-height:1.4em}
 .reset{background:none;border:0;color:var(--mut);font:600 15px 'Instrument Sans',sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
 
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;transition:background .25s,color .25s}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 14px}
+.trm{font-size:13px;font-weight:600;color:var(--mut)}
+.sum{margin-top:56px;padding-top:28px;border-top:2px solid var(--ink)}
+.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:20px}
+.st td small{color:var(--mut);font-size:13px;margin-left:6px}
+.st th{font-family:var(--d);font-size:22px;font-weight:700;color:var(--ink);text-align:left;padding-left:0}
+.st td:first-child{padding-left:0}
+.st tr.tot td{font-weight:700;border-bottom:0;border-top:2px solid currentColor;padding-top:12px}
+.st.eg tr.tot td{color:var(--coral)}.st.in tr.tot td{color:var(--inc)}
+.st td.pc{color:var(--mut);font-size:14px}
+.resbox{margin-top:22px;border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--incT)}
+.resbox.neg{background:var(--costT)}
+.resbox b{font-family:var(--d);font-weight:800;font-size:clamp(34px,3.4vw,46px);color:var(--inc)}.resbox.neg b{color:var(--coral)}
+@media(max-width:760px){.sumg{grid-template-columns:minmax(0,1fr)}}
 /* acta */
 .sheet{background:#fff;color:#072A2D;border-radius:4px;padding:30px;box-shadow:0 40px 80px rgba(2,40,42,.2),0 2px 6px rgba(2,40,42,.08);transform:rotate(-2deg);max-width:420px;justify-self:center;width:100%}
 .sheet .logo{color:#0BB8BF;width:58px}
@@ -297,7 +317,7 @@ footer p{max-width:40em;font-size:15px}
 <section class="band dark" id="tramos">
  <div class="in">
   <h2>Cada tramo sube la comisión y achica el margen</h2>
-  <p class="lede">El tramo sale de la compra mensual promedio del equipo dividida por el FMR. Al cruzar un tramo, la comisión se aplica sobre toda la compra: por eso la línea de costos del gráfico da saltos.</p>
+  <p class="lede">El tramo sale de la compra mensual del equipo dividida por el FMR: con la compra total se usa el promedio del período; mes a mes, cada mes tiene su propio tramo. Al cruzar un tramo, la comisión se aplica sobre toda la compra: por eso la línea de costos del gráfico da saltos.</p>
   <div class="stairs" id="stairs"></div>
  </div>
 </section>
@@ -319,9 +339,19 @@ footer p{max-width:40em;font-size:15px}
 <section class="band paper" id="simulador">
  <div class="in">
   <h2>Cargue los números de su campo</h2>
-  <p class="lede">Todo se recalcula al escribir: la balanza, el gráfico, los tramos y la subvención. Los datos quedan guardados en este navegador.</p>
+  <p class="lede">Todo se recalcula al escribir: la balanza, el gráfico, los tramos y la subvención. Nada se envía ni se registra: los números quedan solo en este navegador y el informe se descarga en PDF.</p>
   <div class="sim">
-   <form id="fields" onsubmit="return false"></form>
+   <div>
+    <fieldset id="cmpf"><legend>La compra del equipo</legend>
+     <div class="seg" role="radiogroup" aria-label="Cómo carga la compra">
+      <label><input type="radio" name="modo" value="total" id="m_total"><span>Total del período</span></label>
+      <label><input type="radio" name="modo" value="mes" id="m_mes"><span>Mes a mes</span></label>
+     </div>
+     <p class="hint" id="mhint"></p>
+     <div id="cmp" class="fields"></div>
+    </fieldset>
+    <form id="fields" onsubmit="return false"></form>
+   </div>
    <div class="out" aria-live="polite">
     <div class="k"><span>Compra mínima del equipo</span><b id="o1">—</b></div>
     <div class="k s"><span>Por colportor en la campaña</span><b id="o2">—</b></div>
@@ -330,6 +360,13 @@ footer p{max-width:40em;font-size:15px}
     <button class="pdf" id="pdf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar informe PDF</button>
     <p class="pmsg" id="pmsg" role="status"></p>
     <button class="reset" id="reset" type="button" style="color:#9CC3C4">Volver al ejemplo</button>
+   </div>
+  </div>
+  <div class="sum">
+   <h3>Resumen de egresos e ingresos con la compra cargada</h3>
+   <div class="sumg">
+    <div><table id="tEg" class="st"></table></div>
+    <div><table id="tIn" class="st"></table><div class="resbox" id="resbox"></div></div>
    </div>
   </div>
  </div>
@@ -361,7 +398,7 @@ footer p{max-width:40em;font-size:15px}
 
 <script>
 {
-const DEF={campo:'',asis:'',sub:true,meses:3,n:8,fmr:1000000,sueldo:1300000,aux:600000,esc:900000,asamb:700000,ayudas:600000,otros:300000,pf:30,psub:33,ptope:75,compra:36000000};
+const DEF={campo:'',asis:'',sub:true,meses:3,n:8,fmr:1000000,sueldo:1300000,aux:600000,esc:900000,asamb:700000,ayudas:600000,otros:300000,pf:30,psub:33,ptope:75,compra:36000000,modo:'total',mv:[]};
 const GROUPS=[
  ['Para el informe',[['campo','Nombre del campo','',0,'t'],['asis','Nombre del asistente','',0,'t']]],
  ['La campaña',[['meses','Meses de campaña','',1],['n','Cantidad de colportores','',1],['fmr','Valor del FMR','en $',50000],['pf','Fondo de estímulo','% de las compras',1]]],
@@ -379,21 +416,29 @@ const $=id=>document.getElementById(id);
 const tramo=u=>u<=4.5?0:u<=6.5?5:u<=9?7:9;
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
 
+function mv(m){const a=(S.mv||[]).slice(0,m).map(x=>+x||0);while(a.length<m)a.push(a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):Math.round(S.compra/m));return a}
+function wts(m){if(S.modo==='mes'){const v=mv(m),t=v.reduce((a,b)=>a+b,0);if(t>0)return v.map(x=>x/t)}return Array(m).fill(1/m)}
+function setTotal(c){if(S.modo==='mes'){const v=mv(Math.max(1,S.meses)),t=v.reduce((a,b)=>a+b,0),m=v.length;S.mv=t>0?v.map(x=>Math.round(x*c/t)):v.map(()=>Math.round(c/m))}S.compra=c}
 function model(o){const S0=S;if(o)S={...S,...o};try{return model_()}finally{S=S0}}
 function model_(){
  const m=Math.max(1,S.meses),f=S.fmr;
  const fijos=S.sueldo*m+S.aux+GO();
  const reint=S.psub/100*(S.sueldo*m+S.aux), tope=S.ptope/100*f*m, subvT=Math.min(reint,tope), subv=S.sub?subvT:0;
- const cp=c=>f>0?tramo(c/m/f):0;
- const cost=c=>fijos+(cp(c)+MOV+VIA)/100*c;
+ const w=wts(m);
+ const com=c=>f>0?w.reduce((a,wi)=>a+tramo(c*wi/f)*c*wi/100,0):0;
+ const cp=c=>c>0?com(c)/c*100:0;
+ const cost=c=>fijos+com(c)+(MOV+VIA)/100*c;
  const inc=c=>S.pf/100*c+subv;
- const B=[0,4.5*f*m,6.5*f*m,9*f*m,Infinity],R=[0,5,7,9];
- let be=NaN;
- for(let i=3;i>=0;i--){const mg=(S.pf-R[i]-MOV-VIA)/100,lo=B[i],hi=B[i+1];if(mg<=0)break;const cs=(fijos-subv)/mg;if(cs>hi)break;be=Math.max(lo,cs,0);if(cs>lo)break}
- return {m,f,fijos,reint,tope,subv,subvT,cp,cost,inc,be,B};
+ const bps=f>0?[...new Set(w.filter(x=>x>0).flatMap(wi=>[4.5,6.5,9].map(T=>T*f/wi)))].sort((a,b)=>a-b):[];
+ const bmax=bps.length?bps[bps.length-1]:9*f*m;
+ let be=NaN;const mgL=(S.pf-(f>0?9:0)-MOV-VIA)/100;
+ if(mgL>0){const hi=Math.max(bmax,(fijos-subv)/mgL)*1.05+1,N=3000,d=c=>inc(c)-cost(c);let last=-1;
+  for(let i=0;i<=N;i++)if(d(hi*i/N)<0)last=i;
+  if(last<0)be=0;else if(last<N){let a=hi*last/N,b=hi*(last+1)/N;for(let k=0;k<50;k++){const mid=(a+b)/2;if(d(mid)<0)a=mid;else b=mid}be=b}}
+ return {m,f,w,fijos,reint,tope,subv,subvT,cp,com,cost,inc,be,bps,bmax};
 }
 function niceTicks(max){const raw=max/4,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const o=[];for(let v=0;v<=max;v+=s)o.push(v);return o}
-function span(M){const base=Math.max(isFinite(M.be)?M.be*1.7:0,M.B[3]*1.15,1e6);return {base,xmax:Math.ceil(Math.max(base,S.compra)/1e6)*1e6}}
+function span(M){const base=Math.max(isFinite(M.be)?M.be*1.7:0,M.bmax*1.15,1e6);return {base,xmax:Math.ceil(Math.max(base,S.compra)/1e6)*1e6}}
 
 /* tweened numbers */
 const tw=new Map();
@@ -430,7 +475,7 @@ function draw(){
  const ymax=Math.max(M.cost(xmax),M.inc(xmax))*1.08;
  const x=c=>pl+c/xmax*(W-pl-pr),y=v=>H-pb-v/ymax*(H-pt-pb);
  X={xmax,pl,pr,W};
- let pts=[[0,M.cost(0)]];for(const b of M.B.slice(1,4))if(b<xmax){pts.push([b,M.cost(b)]);pts.push([b+1,M.cost(b+1)])}pts.push([xmax,M.cost(xmax)]);
+ let pts=[[0,M.cost(0)]];for(const b of M.bps)if(b<xmax){pts.push([b,M.cost(b)]);pts.push([b+1,M.cost(b+1)])}pts.push([xmax,M.cost(xmax)]);
  const cp='M'+pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('L');
  const dense=[];for(let i=0;i<=200;i++)dense.push(xmax*i/200);
  const area=(cond,cls)=>{const out=[];let t=[],b=[];for(const c of dense){if(cond(c)){t.push([c,M.inc(c)]);b.push([c,M.cost(c)])}else if(t.length){out.push([t,b]);t=[];b=[]}}if(t.length)out.push([t,b]);
@@ -477,15 +522,17 @@ function update(){
  const uniq=[...new Set(rows.map(Math.round))].sort((a,b)=>a-b);
  $('tbl').innerHTML='<thead><tr><th>Compra del equipo</th><th>Ingresos</th><th>Costos</th><th>Resultado</th></tr></thead><tbody>'+uniq.map(c=>`<tr class="${ok&&Math.round(M.be)===c?'hl':''}"><td>${money(c)}${ok&&Math.round(M.be)===c?' (equilibrio)':c===Math.round(S.compra)?' (actual)':''}</td><td>${money(M.inc(c))}</td><td>${money(M.cost(c))}</td><td>${money(M.inc(c)-M.cost(c))}</td></tr>`).join('')+'</tbody>';
  // per 100
- const ref=ok?M.be:S.compra,c=M.cp(ref),mg=Math.max(0,S.pf-c-MOV-VIA);
- anim($('m100'),mg,v=>'$'+Math.round(v));
+ const ref=ok?M.be:S.compra,c=Math.round(M.cp(ref)*10)/10,mg=Math.round(Math.max(0,S.pf-c-MOV-VIA)*10)/10;
+ anim($('m100'),mg,v=>'$'+v.toLocaleString('es-AR',{maximumFractionDigits:1}));
  $('pf1').textContent=S.pf+'%';
  const segs=[[c,'Comisión','var(--coral)','#2A0A03'],[MOV,'Movilización','#FF9A85','#3A0D04'],[VIA,'Viáticos','#FFC9BD','#3A0D04'],[mg,'Margen','var(--t)','#032426'],[100-S.pf,'No es ingreso del campo','','']].filter(s=>s[0]>0);
- $('st').innerHTML=segs.map(s=>`<div class="${s[2]?'':'out'}" style="flex-grow:${s[0]};flex-basis:0;${s[2]?`background:${s[2]};color:${s[3]}`:''}"><b>$${s[0]}</b>${s[0]>=12?`<span>${s[1]}</span>`:''}</div>`).join('');
- $('stcap').textContent=segs.filter(s=>s[0]<12).map(s=>s[1]+' $'+s[0]).join(', ')+`. Fondo del campo: $${S.pf}`;
+ $('st').innerHTML=segs.map(s=>`<div class="${s[2]?'':'out'}" style="flex-grow:${s[0]};flex-basis:0;${s[2]?`background:${s[2]};color:${s[3]}`:''}"><b>$${s[0].toLocaleString('es-AR')}</b>${s[0]>=12?`<span>${s[1]}</span>`:''}</div>`).join('');
+ $('stcap').textContent=segs.filter(s=>s[0]<12).map(s=>s[1]+' $'+s[0].toLocaleString('es-AR')).join(', ')+`. Fondo del campo: $${S.pf}`;
  // tramos
- const u=S.compra/M.m/(M.f||1),cur=tramo(u);
- $('stairs').innerHTML=[['Hasta 4,5 FMR',0],['4,6 a 6,5',5],['6,6 a 9,0',7],['Más de 9,0',9]].map(([l,p])=>`<div class="stair ${p?'':'z'} ${p===cur?'on':''}"><div class="blk" style="height:${p?18+p/9*72:(p===cur?40:22)}%"><span class="num">${p?p+'%':'Sin comisión'}</span><span class="you">Su equipo: ${u.toLocaleString('es-AR',{maximumFractionDigits:1})} FMR/mes</span></div><div class="rg">${l}</div></div>`).join('');
+ const MV=S.modo==='mes'?mv(M.m):null,u=S.compra/M.m/(M.f||1);
+ const inT=p=>MV?MV.map((v,i)=>[i+1,v/(M.f||1)]).filter(([i,x])=>tramo(x)===p):(tramo(u)===p?[[0,u]]:[]);
+ const youTxt=p=>{const a=inT(p);if(!a.length)return '';return MV?(a.length===1?'Mes ':'Meses ')+a.map(x=>x[0]).join(', '):'Su equipo: '+u.toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR/mes'};
+ $('stairs').innerHTML=[['Hasta 4,5 FMR',0],['4,6 a 6,5',5],['6,6 a 9,0',7],['Más de 9,0',9]].map(([l,p])=>`<div class="stair ${p?'':'z'} ${inT(p).length?'on':''}"><div class="blk" style="height:${p?18+p/9*72:(inT(p).length?40:22)}%"><span class="num">${p?p+'%':'Sin comisión'}</span><span class="you">${youTxt(p)}</span></div><div class="rg">${l}</div></div>`).join('');
  // subsidy
  const sm=Math.max(M.reint,M.tope,1);
  $('meter').className='meter'+(S.sub?'':' off');
@@ -498,21 +545,44 @@ function update(){
  anim($('o2'),ok?M.be/Math.max(1,S.n):0,v=>ok?money(v):'—');
  anim($('o3'),ok?M.be/M.m:0,v=>ok?money(v):'—');
  anim($('o4'),cost,money);
+ // summary tables
+ const Cc=S.compra,n=Math.max(1,S.n),eff=Math.round(M.cp(Cc)*10)/10;
+ const EG=[['Sueldo bruto',S.sueldo*M.m,S.meses+' × '+money(S.sueldo)],['Otros auxilios',S.aux,''],['Comisión',M.com(Cc),(S.modo==='mes'?eff+'% efectivo':eff+'%')],['Movilización',.05*Cc,'5%'],['Viáticos',.02*Cc,'2%'],['Escuela de colportores',S.esc,''],['Asambleas y visitas',S.asamb,''],['Ayudas e incentivos',S.ayudas,''],['Otros gastos',S.otros,'']];
+ const IN=[['Fondo de estímulo',S.pf/100*Cc,S.pf+'% de '+mill(Cc)],['Subvención ACES',S.sub?M.subv:0,S.sub?'':'excluida']];
+ const tb=(rows,tit,tot)=>`<thead><tr><th>${tit}</th><th style="text-align:right;font-family:inherit;font-size:14px;color:var(--mut)">Total</th><th style="text-align:right;font-family:inherit;font-size:14px;color:var(--mut)">Por colportor</th></tr></thead><tbody>`+rows.map(([l,v,d])=>`<tr><td>${l}${d?`<small>${esc(d)}</small>`:''}</td><td>${money(v)}</td><td class="pc">${money(v/n)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td>${money(tot)}</td><td>${money(tot/n)}</td></tr></tbody>`;
+ $('tEg').className='st eg';$('tEg').innerHTML=tb(EG,'Egresos',cost);
+ $('tIn').className='st in';$('tIn').innerHTML=tb(IN,'Ingresos',inc);
+ $('resbox').className='resbox'+(r<0?' neg':'');$('resbox').innerHTML=`<span>${r>=0?'Superávit del campo':'Déficit del campo'}<br><small style="color:var(--mut)">${money(r/n)} por colportor</small></span><b>${(r>=0?'+':'')+money(r)}</b>`;
+ syncCompra(M);
  draw();save();
+}
+function renderCompra(){
+ const m=Math.max(1,S.meses);
+ $('m_total').checked=S.modo!=='mes';$('m_mes').checked=S.modo==='mes';
+ $('mhint').textContent=S.modo==='mes'?'Cada mes define su propio tramo de comisión según su compra dividida por el FMR.':'El tramo de comisión se mide con el promedio mensual: total dividido por los meses, dividido por el FMR.';
+ if(S.modo==='mes'){S.mv=mv(m);$('cmp').innerHTML=S.mv.map((v,i)=>`<label for="mes_${i}"><span>Mes ${i+1} <small class="trm" id="tr_${i}"></small></span><input id="mes_${i}" type="number" inputmode="decimal" min="0" step="50000" value="${v}"></label>`).join('')}
+ else $('cmp').innerHTML=`<label for="f_compra" style="grid-column:1/-1"><span>Compra total del equipo <small>todo el período</small></span><input id="f_compra" type="number" inputmode="decimal" min="0" step="50000" value="${Math.round(S.compra)}"></label>`;
+}
+function syncCompra(M){
+ const a=document.activeElement;
+ if(S.modo==='mes'){const v=mv(M.m);v.forEach((x,i)=>{const el=$('mes_'+i);if(el&&el!==a)el.value=x;const t=$('tr_'+i);if(t)t.textContent=M.f>0?(x/M.f).toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR, '+(tramo(x/M.f)?tramo(x/M.f)+'%':'sin comisión'):''})}
+ else{const el=$('f_compra');if(el&&el!==a)el.value=Math.round(S.compra)}
 }
 function save(){try{localStorage.setItem('aces-pa',JSON.stringify(S))}catch(e){}}
 
 function buildFields(){
  $('fields').innerHTML=GROUPS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="fields">${fs.map(([k,l,s,st,ty])=>`<label for="f_${k}"><span>${l}${s?` <small>${s}</small>`:''}</span><input id="f_${k}" ${ty?'type="text" autocomplete="off"':`type="number" inputmode="decimal" min="0" step="${st}"`} value="${esc(S[k])}"></label>`).join('')}</div></fieldset>`).join('');
 }
-buildFields();
-$('fields').addEventListener('input',e=>{const k=e.target.id.slice(2);if(e.target.type==='text'){S[k]=e.target.value;save();return}const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){S[k]=k==='meses'||k==='n'?Math.max(1,Math.round(v)):v;update()}});
-$('reset').addEventListener('click',()=>{S={...DEF};buildFields();update()});
+buildFields();renderCompra();
+$('cmpf').addEventListener('change',e=>{if(e.target.name==='modo'){if(e.target.value==='mes'&&S.modo!=='mes'){S.mv=Array(Math.max(1,S.meses)).fill(Math.round(S.compra/Math.max(1,S.meses)))}S.modo=e.target.value;renderCompra();update()}});
+$('cmp').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return;if(e.target.id==='f_compra')S.compra=v;else{const i=+e.target.id.slice(4);S.mv=mv(Math.max(1,S.meses));S.mv[i]=v;S.compra=S.mv.reduce((a,b)=>a+b,0)}update()});
+$('fields').addEventListener('input',e=>{const k=e.target.id.slice(2);if(e.target.type==='text'){S[k]=e.target.value;save();return}const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){S[k]=k==='meses'||k==='n'?Math.max(1,Math.round(v)):v;if(k==='meses')renderCompra();update()}});
+$('reset').addEventListener('click',()=>{S={...DEF,mv:[]};buildFields();renderCompra();update()});
 $('sub').addEventListener('change',e=>{S.sub=e.target.checked;update()});
-rng.addEventListener('input',()=>{S.compra=+rng.value;update()});
-rng2.addEventListener('input',()=>{S.compra=+rng2.value;update()});
+rng.addEventListener('input',()=>{setTotal(+rng.value);update()});
+rng2.addEventListener('input',()=>{setTotal(+rng2.value);update()});
 let drag=false;
-const setX=e=>{if(!X)return;const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(X.W/r.width);S.compra=Math.round(Math.max(0,Math.min(X.xmax,(px-X.pl)/(X.W-X.pl-X.pr)*X.xmax))/250000)*250000;update()};
+const setX=e=>{if(!X)return;const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(X.W/r.width);setTotal(Math.round(Math.max(0,Math.min(X.xmax,(px-X.pl)/(X.W-X.pl-X.pr)*X.xmax))/250000)*250000);update()};
 svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);setX(e)});
 svg.addEventListener('pointermove',e=>{if(drag)setX(e)});
 svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);
@@ -559,7 +629,7 @@ function buildPdf(){
  // chart
  y=98;col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text('Ingresos y costos según la compra del equipo',L,y);
  const gx=L+16,gy=y+6,gw=W-18,gh=62;
- const base=Math.max(isFinite(M.be)?M.be*1.7:0,M.B[3]*1.15,1e6),xmax=Math.max(base,S.compra*1.05);
+ const base=Math.max(isFinite(M.be)?M.be*1.7:0,M.bmax*1.15,1e6),xmax=Math.max(base,S.compra*1.05);
  const ymax=Math.max(M.cost(xmax),M.inc(xmax))*1.08;
  const X=c=>gx+c/xmax*gw,Y=v=>gy+gh-v/ymax*gh;
  d.setFontSize(7.5);d.setFont('helvetica','normal');
@@ -569,7 +639,7 @@ function buildPdf(){
  const N=120;for(let i=0;i<N;i++){const a=xmax*i/N,b=xmax*(i+1)/N,m=(a+b)/2,pos=M.inc(m)>=M.cost(m);
   d.setFillColor(...(pos?[214,243,244]:[255,228,222]));const y1=Math.min(Y(M.inc(m)),Y(M.cost(m))),y2=Math.max(Y(M.inc(m)),Y(M.cost(m)));d.rect(X(a),y1,X(b)-X(a)+.05,y2-y1,'F')}
  // lines
- const pts=[[0,M.cost(0)]];for(const b of M.B.slice(1,4))if(b<xmax){pts.push([b,M.cost(b)]);pts.push([b,M.cost(b+1)])}pts.push([xmax,M.cost(xmax)]);
+ const pts=[[0,M.cost(0)]];for(const b of M.bps)if(b<xmax){pts.push([b,M.cost(b)]);pts.push([b,M.cost(b+1)])}pts.push([xmax,M.cost(xmax)]);
  d.setLineWidth(.9);col(C.cost,'draw');for(let i=1;i<pts.length;i++)d.line(X(pts[i-1][0]),Y(pts[i-1][1]),X(pts[i][0]),Y(pts[i][1]));
  col(C.inc,'draw');d.line(X(0),Y(M.inc(0)),X(xmax),Y(M.inc(xmax)));
  // labels in place
@@ -584,8 +654,8 @@ function buildPdf(){
   d.setFont('helvetica','bold');d.text('Punto de autofinanciamiento '+pmm(M.be),bx+(lft?-2:2),gy+gh-2,{align:lft?'right':'left'})}
  // tables
  y=gy+gh+14;
- const c=S.compra,cp=M.cp(c);
- const costs=[['Sueldo bruto ('+S.meses+' × '+pm(S.sueldo)+')',S.sueldo*M.m],['Otros auxilios',S.aux],['Comisión ('+cp+'%)',cp/100*c],['Movilización (5%)',.05*c],['Viáticos (2%)',.02*c],['Escuela de colportores',S.esc],['Asambleas y visitas',S.asamb],['Ayudas e incentivos',S.ayudas],['Otros gastos',S.otros]];
+ const c=S.compra,cp=Math.round(M.cp(c)*10)/10;
+ const costs=[['Sueldo bruto ('+S.meses+' × '+pm(S.sueldo)+')',S.sueldo*M.m],['Otros auxilios',S.aux],['Comisión ('+String(cp).replace('.',',')+'%'+(S.modo==='mes'?' efectivo':'')+')',M.com(c)],['Movilización (5%)',.05*c],['Viáticos (2%)',.02*c],['Escuela de colportores',S.esc],['Asambleas y visitas',S.asamb],['Ayudas e incentivos',S.ayudas],['Otros gastos',S.otros]];
  const incs=[['Fondo de estímulo ('+S.pf+'% de '+pmm(c)+')',S.pf/100*c],['Subvención ACES'+(S.sub?'':' (excluida)'),S.sub?M.subv:0]];
  const table=(x,w,title,rows,total,tc)=>{let yy=y;col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text(title,x,yy);yy+=6;d.setFontSize(9);
   rows.forEach(([l,v])=>{d.setFont('helvetica','normal');col(C.deep);d.text(l,x,yy);d.text(pm(v),x+w,yy,{align:'right'});col(C.line,'draw');d.setLineWidth(.2);d.line(x,yy+1.8,x+w,yy+1.8);yy+=6});
@@ -598,15 +668,15 @@ function buildPdf(){
  col(C.deep);d.setFont('helvetica','normal');d.setFontSize(9);d.text(r>=0?'Superávit del campo':'Déficit del campo',x2+4,yy+2.6);
  col(r>=0?C.inc:C.cost);d.setFont('helvetica','bold');d.setFontSize(13);d.text((r>=0?'+':'')+pm(r),x2+82,yy+3,{align:'right'});
  yy+=17;col(C.deep);d.setFontSize(9.5);d.setFont('helvetica','bold');
- const ref=ok?M.be:c,cq=M.cp(ref),mg=Math.max(0,S.pf-cq-7);
- d.text('De cada $100 de compra, quedan $'+mg+' de margen',x2,yy);
+ const ref=ok?M.be:c,cq=Math.round(M.cp(ref)*10)/10,mg=Math.round(Math.max(0,S.pf-cq-7)*10)/10;
+ d.text('De cada $100 de compra, quedan $'+String(mg).replace('.',',')+' de margen',x2,yy);
  const segs=[[cq,C.cost],[5,[255,154,133]],[2,[255,201,189]],[mg,C.t]];let sx=x2;yy+=3;
- segs.forEach(([v,cc])=>{if(v<=0)return;const ww=86*v/S.pf;d.setFillColor(...cc);d.rect(sx,yy,ww,6,'F');d.setFontSize(7.5);col(v===mg?[3,40,42]:[255,255,255]);if(ww>5)d.text('$'+v,sx+1.2,yy+4.2);sx+=ww});
+ segs.forEach(([v,cc])=>{if(v<=0)return;const ww=86*v/S.pf;d.setFillColor(...cc);d.rect(sx,yy,ww,6,'F');d.setFontSize(7.5);col(v===mg?[3,40,42]:[255,255,255]);if(ww>6)d.text('$'+String(v).replace('.',','),sx+1.2,yy+4.2);sx+=ww});
  col(C.mut);d.setFont('helvetica','normal');d.setFontSize(7.5);d.text('Comisión · movilización · viáticos · margen (sobre el '+S.pf+'% del fondo)',x2,yy+10);
  // supuestos
  let ys=Math.max(e1,yy+10)+12;
  col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text('Supuestos',L,ys);ys+=6;d.setFont('helvetica','normal');d.setFontSize(9);col(C.mut);
- const sup='FMR '+pm(S.fmr)+' · Tramo de comisión: '+(c/M.m/(M.f||1)).toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR/mes, '+cp+'% · Fondo de estímulo '+S.pf+'% · Subvención ACES '+(S.sub?S.psub+'% del sueldo y auxilios, tope '+S.ptope+'% de un FMR por mes':'excluida del cálculo')+'. Tramos: hasta 4,5 FMR sin comisión; 4,6 a 6,5 FMR, 5%; 6,6 a 9,0 FMR, 7%; más de 9,0 FMR, 9%.';
+ const sup='FMR '+pm(S.fmr)+' · Compra: '+(S.modo==='mes'?'mes a mes ('+mv(M.m).map(v=>pmm(v)).join(', ')+'), comisión efectiva '+String(cp).replace('.',',')+'%':'total del período, tramo '+(c/M.m/(M.f||1)).toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR/mes, '+cp+'%')+' · Fondo de estímulo '+S.pf+'% · Subvención ACES '+(S.sub?S.psub+'% del sueldo y auxilios, tope '+S.ptope+'% de un FMR por mes':'excluida del cálculo')+'. Tramos: hasta 4,5 FMR sin comisión; 4,6 a 6,5 FMR, 5%; 6,6 a 9,0 FMR, 7%; más de 9,0 FMR, 9%.';
  const lines=d.splitTextToSize(sup,W);d.text(lines,L,ys);ys+=lines.length*4.2+6;
  // observaciones
  col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text('Observaciones de la junta',L,ys);ys+=3;
