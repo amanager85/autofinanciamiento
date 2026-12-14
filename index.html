@@ -212,6 +212,17 @@ legend{font-family:var(--d);font-weight:700;font-size:24px;padding:0;margin-bott
 .resbox.neg{background:var(--costT)}
 .resbox b{font-family:var(--d);font-weight:800;font-size:clamp(34px,3.4vw,46px);color:var(--inc)}.resbox.neg b{color:var(--coral)}
 @media(max-width:760px){.sumg{grid-template-columns:minmax(0,1fr)}}
+.hcta{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-top:30px}
+.hcta span{font-size:15px;opacity:.85;max-width:16em}
+.bigbtn{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:0 30px;border-radius:999px;background:var(--onf);color:var(--field);font:700 19px 'Instrument Sans',sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(2,30,32,.28);transition:transform .2s,box-shadow .2s}
+.bigbtn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(2,30,32,.34)}
+.bigbtn:active{transform:scale(.98)}
+nav .ghost.go{background:var(--onf);color:var(--field);border-color:var(--onf)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px 'Instrument Sans',sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(2,30,32,.3);opacity:0;transform:translateY(20px) scale(.95);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.3,.7,.2,1.3)}
+.fab.on{opacity:1;transform:none;pointer-events:auto}
+#simulador{scroll-margin-top:10px}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(11,184,191,.6)}100%{box-shadow:0 0 0 18px rgba(11,184,191,0)}}
 /* acta */
 .sheet{background:#fff;color:#072A2D;border-radius:4px;padding:30px;box-shadow:0 40px 80px rgba(2,40,42,.2),0 2px 6px rgba(2,40,42,.08);transform:rotate(-2deg);max-width:420px;justify-self:center;width:100%}
 .sheet .logo{color:#0BB8BF;width:58px}
@@ -237,13 +248,14 @@ footer p{max-width:40em;font-size:15px}
  <nav>
   <span class="logo" role="img" aria-label="ACES"></span>
   <div class="links"><a href="#grafico">Gráfico</a><a href="#como">Cómo se calcula</a><a href="#tramos">Tramos</a><a href="#subvencion">Subvención</a><a href="#simulador">Simulador</a></div>
-  <a class="ghost" href="#acta">Informe PDF</a>
+  <a class="ghost go" href="#simulador">Cargar datos</a>
  </nav>
  <div class="hero">
   <div>
    <p class="tag">Colportaje Permanente, herramienta para directores</p>
    <h1>¿La campaña se paga sola?</h1>
    <p class="lede">Ponga en la balanza lo que recibe el campo y todo lo que cuesta sostener un equipo de colportores. Mueva la compra del equipo y vea dónde está el equilibrio.</p>
+   <div class="hcta"><a class="bigbtn go" href="#simulador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Cargar mis datos</a><span>Son 2 minutos. Después descargue el informe en PDF.</span></div>
   </div>
   <div class="scale">
    <svg id="bal" viewBox="0 0 600 330" role="img" aria-labelledby="balsum"><title id="balsum">Balanza de ingresos y costos del campo</title></svg>
@@ -390,6 +402,7 @@ footer p{max-width:40em;font-size:15px}
  </div>
 </section>
 
+<a class="fab go" id="fab" href="#simulador" aria-hidden="true" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Cargar datos</a>
 <footer class="band" style="padding-block:44px">
  <div class="in">
   <span class="logo" role="img" aria-label="ACES" style="width:104px"></span>
@@ -576,6 +589,12 @@ function buildFields(){
  $('fields').innerHTML=GROUPS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="fields">${fs.map(([k,l,s,st,ty])=>`<label for="f_${k}"><span>${l}${s?` <small>${s}</small>`:''}</span><input id="f_${k}" ${ty?'type="text" autocomplete="off"':`type="number" inputmode="decimal" min="0" step="${st}"`} value="${esc(S[k])}"></label>`).join('')}</div></fieldset>`).join('');
 }
 buildFields();renderCompra();
+// quick access to the simulator
+for(const a of document.querySelectorAll('a.go'))a.addEventListener('click',e=>{e.preventDefault();$('simulador').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
+ setTimeout(()=>{const f=$('f_compra')||$('mes_0');if(f){f.focus({preventScroll:true});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},RM.matches?0:650)});
+{const fab=$('fab');let pastHero=false,inSim=false;const set=()=>{const on=pastHero&&!inSim;fab.classList.toggle('on',on);fab.setAttribute('aria-hidden',on?'false':'true');fab.tabIndex=on?0:-1};
+ const ioH=new IntersectionObserver(([e])=>{pastHero=!e.isIntersecting;set()});ioH.observe(document.querySelector('.top'));
+ const ioS=new IntersectionObserver(([e])=>{inSim=e.isIntersecting;set()},{threshold:.15});ioS.observe($('simulador'))}
 $('cmpf').addEventListener('change',e=>{if(e.target.name==='modo'){if(e.target.value==='mes'&&S.modo!=='mes'){S.mv=Array(Math.max(1,S.meses)).fill(Math.round(S.compra/Math.max(1,S.meses)))}S.modo=e.target.value;renderCompra();update()}});
 $('cmp').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return;if(e.target.id==='f_compra')S.compra=v;else{const i=+e.target.id.slice(4);S.mv=mv(Math.max(1,S.meses));S.mv[i]=v;S.compra=S.mv.reduce((a,b)=>a+b,0)}update()});
 $('fields').addEventListener('input',e=>{const k=e.target.id.slice(2);if(e.target.type==='text'){S[k]=e.target.value;save();return}const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){S[k]=k==='meses'||k==='n'?Math.max(1,Math.round(v)):v;if(k==='meses')renderCompra();update()}});
