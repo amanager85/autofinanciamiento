@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Punto de autofinanciamiento ACES</title>
-<meta name="claude:search" content="Herramienta web para directores del Colportaje Permanente que calcula el punto de autofinanciamiento de una campaña de colportores. Una balanza interactiva compara lo que recibe el campo con lo que cuesta; trae gráfico de ingresos y costos, tramos de comisión, subvención de ACES opcional, simulador editable e informe PDF en blanco para el acta de junta. Diseño turquesa de marca con tipografía condensada.">
+<meta name="claude:search" content="Herramienta web para directores del Colportaje Permanente que calcula el punto de autofinanciamiento de una campaña de colportores. Se cargan los egresos y los ingresos por módulos, con casilleros para incluir o excluir cada concepto; un gráfico y una balanza muestran el equilibrio, y se descarga un informe PDF en blanco para el acta de junta. Diseño turquesa de marca con tipografía condensada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,74 +28,60 @@
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:var(--d);font-weight:800;line-height:.98;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(46px,6.4vw,92px);font-weight:900}
-h2{font-size:clamp(38px,4.6vw,64px)}
+h2{font-size:clamp(36px,4.4vw,60px)}
 h3{font-size:28px;font-weight:700}
 p{margin:0}a{color:inherit}
-.band{padding-block:clamp(56px,8vw,120px);padding-inline:max(5vw,18px)}
+.band{padding-block:clamp(52px,7vw,104px);padding-inline:max(5vw,18px)}
 .in{max-width:1240px;margin:0 auto}
-.lede{font-size:clamp(18px,1.5vw,20px);max-width:36em;color:var(--mut);margin-top:18px}
+.lede{font-size:clamp(17px,1.4vw,19px);max-width:38em;color:var(--mut);margin-top:16px}
 .num{font-family:var(--d);font-weight:800;line-height:1}
 .logo{display:block;width:84px;aspect-ratio:360/209;background:currentColor;-webkit-mask:var(--lg) center/contain no-repeat;mask:var(--lg) center/contain no-repeat}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
 
 /* header */
-.top{background:var(--field);color:var(--onf);position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:auto -10% -1px -10%;height:120px;background:var(--bg);clip-path:path('M0 120 C 300 30, 700 30, 1000 80 S 1700 120, 2200 40 L2200 120 Z');pointer-events:none}
-nav{display:flex;align-items:center;gap:28px;padding:20px max(5vw,18px);max-width:calc(1240px + 10vw);margin:0 auto;position:relative;z-index:2}
-nav .links{display:flex;gap:4px 26px;margin-left:auto;font-weight:600;font-size:16px;flex-wrap:wrap}
+.top{background:var(--field);color:var(--onf)}
+.navwrap{background:var(--field);color:var(--onf);position:relative;z-index:60}
+nav{position:relative;display:flex;align-items:center;gap:28px;padding:20px max(5vw,18px);max-width:calc(1240px + 10vw);margin:0 auto}
+nav .links{display:flex;gap:4px 24px;margin-left:auto;font-weight:600;font-size:15px;flex-wrap:wrap}
 nav .links a{text-decoration:none;padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 85%/0 2px no-repeat;transition:background-size .3s}
 nav .links a:hover{background-size:100% 2px}
-.ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid currentColor;font:700 15px 'Instrument Sans',sans-serif;background:none;color:inherit;cursor:pointer;text-decoration:none}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(8px,2vw,24px) max(5vw,18px) clamp(110px,11vw,160px);max-width:calc(1240px + 10vw);margin:0 auto;position:relative;z-index:1}
+.menubtn{display:none;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;font:700 15px 'Instrument Sans',sans-serif;cursor:pointer}
+.menubtn path{transition:transform .25s,opacity .2s;transform-origin:center}
+.menubtn[aria-expanded=true] .l1{transform:translateY(5px) rotate(45deg)}.menubtn[aria-expanded=true] .l2{opacity:0}.menubtn[aria-expanded=true] .l3{transform:translateY(-5px) rotate(-45deg)}
+.menu{position:absolute;left:12px;right:12px;top:calc(100% - 4px);background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 20px 50px rgba(2,30,32,.3);padding:8px;display:grid;animation:drop .22s cubic-bezier(.3,.7,.2,1)}
+.menu a{display:flex;align-items:center;min-height:50px;padding:0 16px;border-radius:12px;text-decoration:none;font-weight:600;font-size:17px}
+.menu a:hover,.menu a.on{background:var(--paper)}
+.menu a.on{color:var(--inc)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+.navbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--onf);color:var(--field);font:700 15px 'Instrument Sans',sans-serif;text-decoration:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px 56px;align-items:end;padding:clamp(12px,3vw,40px) max(5vw,18px) clamp(44px,5vw,72px);max-width:calc(1240px + 10vw);margin:0 auto}
 .hero .lede{color:inherit;opacity:.88}
-.tag{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:16px;margin-bottom:22px}
-.tag .logo{width:38px}
+.tag{font-weight:600;font-size:16px;margin-bottom:18px}
+.hcta{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.hcta span{font-size:15px;opacity:.85;max-width:20em}
+.bigbtn{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:0 30px;border-radius:999px;background:var(--onf);color:var(--field);font:700 19px 'Instrument Sans',sans-serif;text-decoration:none;border:0;cursor:pointer;box-shadow:0 10px 28px rgba(2,30,32,.28);transition:transform .2s,box-shadow .2s}
+.bigbtn:hover{transform:translateY(-2px)}.bigbtn:active{transform:scale(.98)}
 
-/* balance */
-.scale{position:relative}
-#bal{width:100%;height:auto;display:block;overflow:visible}
-#bal .ln{stroke:var(--onf);stroke-width:4;stroke-linecap:round;fill:none}
-#bal .th{stroke:var(--onf);stroke-width:1.5;fill:none}
-#bal .pan{fill:var(--onf)}
-#bal .lab{font:600 18px 'Instrument Sans',sans-serif;fill:var(--onf)}
-#bal .amt{font:800 40px 'Big Shoulders Display',sans-serif;fill:var(--onf)}
-#bal .ac{fill:var(--onf)}
-.verdict{display:flex;justify-content:center;margin-top:-6px}
-.chip{display:inline-flex;align-items:baseline;gap:12px;padding:12px 22px;border-radius:16px;background:var(--onf);color:var(--field);transition:background .35s,color .35s}
-.chip.neg{background:var(--coral);color:#2A0A03}
-.chip .num{font-size:clamp(30px,3vw,40px)}
-.chip span{font-weight:600;font-size:15px}
-.ctrl{margin-top:22px;background:color-mix(in srgb,var(--onf) 9%,transparent);border-radius:20px;padding:16px 20px 12px}
-.ctrl .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.ctrl .row b{font-family:var(--d);font-size:28px;font-weight:800}
-.rail{position:relative;margin:6px 0 30px}
-.notch{position:absolute;top:40px;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:left .4s}
-.notch::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:12px;background:currentColor}
-input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;margin:0;color:inherit}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,currentColor var(--p,50%),color-mix(in srgb,currentColor 25%,transparent) var(--p,50%))}
-input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,currentColor var(--p,50%),color-mix(in srgb,currentColor 25%,transparent) var(--p,50%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--field);border:5px solid currentColor;transition:transform .15s}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--field);border:5px solid currentColor}
-input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
-.sw{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:16px;cursor:pointer;min-height:44px}
-.sw input{appearance:none;-webkit-appearance:none;width:50px;height:28px;border-radius:28px;background:color-mix(in srgb,currentColor 25%,transparent);position:relative;cursor:pointer;margin:0;transition:background .25s;flex:none}
-.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--field);box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,.7,.2,1.3)}
-.sw input:checked{background:currentColor}.sw input:checked::after{transform:translateX(22px)}
-.diff{font-size:15px;opacity:.85}
-.demo{font-size:13px;opacity:.75;margin-top:2px}
+/* mobile tabs */
+.tabs{display:none;background:var(--field);color:var(--onf);border-top:1px solid color-mix(in srgb,var(--onf) 18%,transparent);box-shadow:0 6px 16px rgba(2,30,32,.12)}
+.tabs .scroll{display:flex;gap:6px;padding:8px 16px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.tabs a.on{background:var(--onf);color:var(--field)}
 
 /* chart */
-.chartwrap{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:8px}
-.facts{display:grid;gap:22px;margin-top:28px}
+.chartwrap{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:clamp(28px,5vw,64px);align-items:start;margin-top:26px}
+.facts{display:grid;gap:22px;margin-top:26px}
 .facts div{padding-left:16px;border-left:3px solid var(--line)}
-.facts .num{font-size:clamp(36px,3.6vw,48px);display:block}
+.facts .num{font-size:clamp(34px,3.4vw,46px);display:block}
 .facts .f1{border-color:var(--inc)}.facts .f1 .num{color:var(--inc)}
 .facts span{color:var(--mut);font-size:15px}
-#ch{width:100%;height:clamp(300px,36vw,440px);display:block;touch-action:pan-y;cursor:ew-resize}
+.plot{position:relative}
+#ch{width:100%;height:clamp(300px,34vw,430px);display:block;touch-action:pan-y;cursor:ew-resize}
 #ch text{font:500 13px 'Instrument Sans',sans-serif;fill:var(--mut)}
 #ch .lab{font-weight:700;font-size:14px}
 #ch .ap{fill:var(--incT)}#ch .an{fill:var(--costT)}
@@ -107,13 +93,34 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 #ch .pulse{fill:none;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
 @keyframes pulse{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
 .ctitle{font-weight:600;font-size:15px;color:var(--mut);margin-bottom:6px}
-.ctrl2{margin-top:10px;color:var(--ink)}
-.ctrl2 .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.ctrl2 .rail{margin-left:39px;margin-right:1px}
-.ctrl2 .row b{font-family:var(--d);font-size:28px;font-weight:800}
-.ctrl2 input[type=range]::-webkit-slider-thumb{background:var(--bg)}
-.ctrl2 input[type=range]::-moz-range-thumb{background:var(--bg)}
-details.tb{margin-top:0}
+.badge{display:none;position:absolute;top:0;left:54px;z-index:3;padding:5px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
+.scale .badge{left:50%;transform:translateX(-50%);top:-8px;background:#3EE0E6;color:#021A1C}
+.isdemo .badge{display:inline-block}
+.plot.isdemo svg,.scale.isdemo svg{opacity:.45;filter:saturate(.5)}
+.facts.isdemo .num{opacity:.4}
+#verd.isdemo .chip{opacity:.45}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;border-radius:18px;border:2px dashed var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.empty p{max-width:24em;font-weight:600;font-size:18px}
+.empty .bigbtn{background:var(--ink);color:var(--bg);box-shadow:none;min-height:52px;font-size:17px}
+.ctrl{margin-top:10px}
+.ctrl .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.ctrl .row b{font-family:var(--d);font-size:28px;font-weight:800}
+.rail{position:relative;margin:6px 0 30px}
+.plot~.ctrl .rail{margin-left:39px;margin-right:1px}
+.notch{position:absolute;top:40px;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:left .4s}
+.notch::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:12px;background:currentColor}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;margin:0;color:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,currentColor var(--p,0%),color-mix(in srgb,currentColor 22%,transparent) var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,currentColor var(--p,0%),color-mix(in srgb,currentColor 22%,transparent) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--tb,var(--bg));border:5px solid currentColor;transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--tb,var(--bg));border:5px solid currentColor}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+.sw{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:16px;cursor:pointer;min-height:44px}
+.sw input{appearance:none;-webkit-appearance:none;width:50px;height:28px;border-radius:28px;background:color-mix(in srgb,currentColor 22%,transparent);position:relative;cursor:pointer;margin:0;transition:background .25s;flex:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--tb,var(--bg));box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,.7,.2,1.3)}
+.sw input:checked{background:currentColor}.sw input:checked::after{transform:translateX(22px)}
+.diff{font-size:15px;opacity:.85}
 details.tb summary{cursor:pointer;font-weight:600;min-height:44px;display:inline-flex;align-items:center;color:var(--inc)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -122,43 +129,132 @@ th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mut);font-size:14px}
 tr.hl td{font-weight:700;background:var(--incT)}
 
-/* per 100 */
-.hundred{margin-top:clamp(56px,7vw,96px);display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(28px,5vw,72px);align-items:end}
-.hundred .num{font-size:clamp(88px,11vw,160px);color:var(--inc);display:block;font-weight:900}
-.stk{display:flex;height:84px;gap:3px}
-.stk div{border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;font-weight:600;font-size:14px;overflow:hidden;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1);white-space:nowrap}
-.stk div b{font-family:var(--d);font-size:26px;line-height:1}
-.stk .out{background:var(--paper);color:var(--mut)}
-.stkcap{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:10px;gap:10px;flex-wrap:wrap}
+/* balance */
+.balb{background:var(--deep);color:#E3F5F5;--tb:var(--deep)}
+.balb .lede{color:#9CC3C4}
+.balg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
+.scale{position:relative}
+#bal{width:100%;height:auto;display:block;overflow:visible}
+#bal .ln{stroke:#3EE0E6;stroke-width:4;stroke-linecap:round;fill:none}
+#bal .th{stroke:#3EE0E6;stroke-width:1.5;fill:none}
+#bal .pan,#bal .ac{fill:#3EE0E6}
+#bal .lab{font:600 18px 'Instrument Sans',sans-serif;fill:#9CC3C4}
+#bal .amt{font:800 40px 'Big Shoulders Display',sans-serif;fill:#E3F5F5}
+.scale .empty{background:rgba(5,47,49,.82);border-color:#174A4A}
+.scale .empty .bigbtn{background:#3EE0E6;color:#021A1C}
+.verdict{display:flex;justify-content:center;margin-top:-4px}
+.chip{display:inline-flex;align-items:baseline;gap:12px;padding:12px 22px;border-radius:16px;background:#3EE0E6;color:#021A1C;transition:background .35s}
+.chip.neg{background:var(--coral);color:#2A0A03}
+.chip .num{font-size:clamp(30px,3vw,40px)}
+.chip span{font-weight:600;font-size:15px}
+.balb .ctrl{margin-top:22px;color:#E3F5F5}
 
-/* steps */
+/* simulator */
 .paper{background:var(--paper)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:44px;border-top:2px solid var(--ink)}
-.step{padding:28px 28px 8px 0}
-.step+.step{padding-left:28px;border-left:1px solid var(--line)}
+.sim{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(28px,4vw,56px);margin-top:40px;align-items:start}
+fieldset{border:0;padding:0;margin:0 0 30px}
+legend{font-family:var(--d);font-weight:800;font-size:30px;padding:0;margin-bottom:6px}
+.mod{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 20px 8px;margin-top:14px}
+.mod h4{margin:0 0 4px;font-size:16px;font-weight:700}
+.mod h4 small{font-weight:500;color:var(--mut);font-size:14px;margin-left:6px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,190px);gap:10px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);transition:opacity .25s}
+.mod h4+.item{border-top:0}
+.item.off{opacity:.45}
+.item.off input[type=text]{text-decoration:line-through}
+.item .ck{width:24px;height:24px;accent-color:var(--t);cursor:pointer;margin:0}
+.item label{font-weight:600;font-size:15px}
+.item label small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.mod h4{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.msub{font-family:var(--d);font-weight:800;font-size:22px}
+.calc{grid-column:2/-1;justify-self:end;text-align:right;font-weight:700;font-size:14px;color:var(--inc);margin-top:-4px}
+.item.off .calc{text-decoration:line-through;color:var(--mut)}
+.item .val{font-weight:700;text-align:right;color:var(--mut);font-size:15px}
+.fi{font:600 17px 'Instrument Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;min-height:48px;width:100%;text-align:right;transition:border-color .2s,box-shadow .2s}
+.fi:focus{outline:none;border-color:var(--t);box-shadow:0 0 0 4px var(--incT)}
+.fi.pct{padding-right:30px}
+.pw{position:relative}.pw::after{content:"%";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.fields label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-weight:600;font-size:15px}
+.fields small{font-weight:400;color:var(--mut);font-size:13px}
+.fields .fi{text-align:left}
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;transition:background .25s,color .25s}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 14px}
+.trm{font-size:13px;font-weight:600;color:var(--mut)}
+.out{background:var(--deep);color:#E3F5F5;border-radius:24px;padding:28px;position:sticky;top:76px}
+.out .k{padding:12px 0;border-bottom:1px solid #174A4A}
+.out .k span{font-size:15px;color:#9CC3C4}
+.out .k b{display:block;font-family:var(--d);font-weight:800;font-size:clamp(38px,3.6vw,52px);line-height:1;color:#3EE0E6;margin-top:4px}
+.out .k.s b{font-size:28px;color:#E3F5F5}
+.out .wait{color:#9CC3C4;font-size:15px;margin-top:16px}
+.next{display:grid;gap:10px;margin-top:20px}
+.next button,.next a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;font:700 16px 'Instrument Sans',sans-serif;text-decoration:none;cursor:pointer;border:2px solid #3EE0E6;background:transparent;color:#E3F5F5;transition:background .2s,transform .15s}
+.next .pri{background:#3EE0E6;color:#021A1C}
+.next button:active,.next a:active{transform:scale(.98)}
+.next a:hover{background:rgba(62,224,230,.12)}
+.pmsg{font-size:14px;color:#9CC3C4;margin-top:8px;min-height:1.4em}
+.reset{background:none;border:0;color:#9CC3C4;font:600 15px 'Instrument Sans',sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0;margin-top:4px}
+
+.after{margin-top:6px;padding:22px;border-radius:20px;background:var(--deep);color:#E3F5F5}
+.after>p:first-child{font-family:var(--d);font-weight:800;font-size:26px;margin-bottom:14px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.act{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:0 14px;border-radius:999px;border:2px solid #3EE0E6;background:transparent;color:#E3F5F5;font:700 16px 'Instrument Sans',sans-serif;text-decoration:none;cursor:pointer}
+.act.pri{background:#3EE0E6;color:#021A1C}
+.act:active{transform:scale(.98)}
+.after .pmsg{color:#9CC3C4!important}
+@media(max-width:560px){.acts{grid-template-columns:minmax(0,1fr)}}
+/* summary */
+.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:30px}
+.st td small{color:var(--mut);font-size:13px;margin-left:6px}
+.st th{font-family:var(--d);font-size:22px;font-weight:700;color:var(--ink);text-align:left;padding-left:0}
+.st td:first-child{padding-left:0}
+.st tr.grp td{font-weight:700;color:var(--mut);font-size:13px;padding-top:16px;border-bottom:0}
+.st tr.ex td{color:var(--mut);text-decoration:line-through}
+.st tr.tot td{font-weight:700;border-bottom:0;border-top:2px solid currentColor;padding-top:12px}
+.st.eg tr.tot td{color:var(--coral)}.st.in tr.tot td{color:var(--inc)}
+.st td.pc{color:var(--mut);font-size:14px}
+.resbox{margin-top:22px;border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--incT)}
+.resbox.neg{background:var(--costT)}
+.resbox b{font-family:var(--d);font-weight:800;font-size:clamp(34px,3.4vw,46px);color:var(--inc)}.resbox.neg b{color:var(--coral)}
+.pdfrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;font:700 17px 'Instrument Sans',sans-serif;border:0;cursor:pointer;background:var(--ink);color:var(--bg);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* explanations */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px;border-top:2px solid var(--ink)}
+.step{padding:26px 26px 8px 0}
+.step+.step{padding-left:26px;border-left:1px solid var(--line)}
 .step .n{font-family:var(--d);font-weight:800;font-size:20px;color:var(--mut)}
 .step h3{margin:8px 0 12px}
 .step ul{margin:0;padding-left:18px;color:var(--mut)}
 .step li{margin:5px 0}.step li b{color:var(--ink);font-weight:600}
 .eq{margin-top:18px;font-family:var(--d);font-weight:700;font-size:23px;line-height:1.15}
 .c1 .eq{color:var(--coral)}.c2 .eq{color:var(--inc)}
-
-/* tramos */
+.hundred{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:clamp(28px,5vw,64px);align-items:end}
+.hundred .num{font-size:clamp(84px,10vw,150px);color:var(--inc);display:block;font-weight:900}
+.stk{display:flex;height:84px;gap:3px}
+.stk div{border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;font-weight:600;font-size:14px;overflow:hidden;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1);white-space:nowrap}
+.stk div b{font-family:var(--d);font-size:26px;line-height:1}
+.stk .out2{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.stkcap{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:10px;gap:10px;flex-wrap:wrap}
 .dark{background:var(--deep);color:#E3F5F5}
 .dark .lede{color:#9CC3C4}
-.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:6px;margin-top:48px;height:300px}
-.stair{display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:6px;margin-top:44px;height:290px}
+.stair{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 .stair .blk{background:#3EE0E6;border-radius:8px 8px 0 0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;padding:14px;color:#021A1C;transition:height .8s cubic-bezier(.3,.7,.2,1),background .3s}
-.stair .blk .num{font-size:clamp(34px,4vw,52px)}
-.stair.z.on .blk{border-color:var(--coral);color:var(--coral)}
+.stair .blk .num{font-size:clamp(32px,4vw,50px)}
 .stair.z .blk{background:transparent;border:2px dashed #3E7375;border-bottom:0;color:#9CC3C4}
 .stair.z .blk .num{font-size:22px}
 .stair .rg{padding-top:12px;border-top:2px solid #3E7375;font-family:var(--d);font-weight:700;font-size:22px}
 .stair .you{display:none;font-weight:700;font-size:14px}
 .stair.on .you{display:block}
 .stair.on:not(.z) .blk{background:var(--coral);color:#2A0A03}
-
-/* subsidy */
+.stair.z.on .blk{border-color:var(--coral);color:var(--coral)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .chip2{padding:7px 14px;border-radius:999px;font-size:15px;font-weight:600;border:1.5px solid var(--line)}
@@ -170,118 +266,58 @@ tr.hl td{font-weight:700;background:var(--incT)}
 .mt .f{height:100%;border-radius:14px;background:var(--t);transition:width .7s cubic-bezier(.3,.7,.2,1)}
 .mt.cap .f{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 7px)}
 .meter.off{opacity:.4;filter:grayscale(1)}
-.subv .num{font-size:clamp(48px,5vw,68px);color:var(--inc);display:block;margin-top:4px}
-
-/* simulator */
-.sim{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);margin-top:44px;align-items:start}
-fieldset{border:0;padding:0;margin:0 0 26px}
-legend{font-family:var(--d);font-weight:700;font-size:24px;padding:0;margin-bottom:12px}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
-.fields label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-weight:600;font-size:15px}
-.fields small{font-weight:400;color:var(--mut);font-size:13px}
-.fields input{font:600 17px 'Instrument Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;min-height:50px;width:100%;transition:border-color .2s,box-shadow .2s}
-.fields input:focus{outline:none;border-color:var(--t);box-shadow:0 0 0 4px var(--incT)}
-.out{background:var(--deep);color:#E3F5F5;border-radius:24px;padding:30px;position:sticky;top:24px}
-.out .k{padding:14px 0;border-bottom:1px solid #174A4A}
-.out .k span{font-size:15px;color:#9CC3C4}
-.out .k b{display:block;font-family:var(--d);font-weight:800;font-size:clamp(40px,4vw,56px);line-height:1;color:#3EE0E6;margin-top:4px}
-.out .k.s b{font-size:30px;color:#E3F5F5}
-.pdf{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;min-height:54px;margin-top:22px;border-radius:999px;border:0;background:#3EE0E6;color:#021A1C;font:700 17px 'Instrument Sans',sans-serif;cursor:pointer;transition:transform .15s,background .2s}
-.pdf:hover{background:#7AEDF0}.pdf:active{transform:scale(.98)}
-.pdf svg{transition:transform .25s}.pdf:hover svg{transform:translateY(3px)}
-.pmsg{font-size:14px;color:#9CC3C4;margin-top:10px;min-height:1.4em}
-.reset{background:none;border:0;color:var(--mut);font:600 15px 'Instrument Sans',sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
-
-.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
-.seg label{cursor:pointer}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;transition:background .25s,color .25s}
-.seg input:checked+span{background:var(--ink);color:var(--bg)}
-.seg input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
-.hint{font-size:14px;color:var(--mut);margin:10px 0 14px}
-.trm{font-size:13px;font-weight:600;color:var(--mut)}
-.sum{margin-top:56px;padding-top:28px;border-top:2px solid var(--ink)}
-.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:20px}
-.st td small{color:var(--mut);font-size:13px;margin-left:6px}
-.st th{font-family:var(--d);font-size:22px;font-weight:700;color:var(--ink);text-align:left;padding-left:0}
-.st td:first-child{padding-left:0}
-.st tr.tot td{font-weight:700;border-bottom:0;border-top:2px solid currentColor;padding-top:12px}
-.st.eg tr.tot td{color:var(--coral)}.st.in tr.tot td{color:var(--inc)}
-.st td.pc{color:var(--mut);font-size:14px}
-.resbox{margin-top:22px;border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--incT)}
-.resbox.neg{background:var(--costT)}
-.resbox b{font-family:var(--d);font-weight:800;font-size:clamp(34px,3.4vw,46px);color:var(--inc)}.resbox.neg b{color:var(--coral)}
-@media(max-width:760px){.sumg{grid-template-columns:minmax(0,1fr)}}
-.hcta{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-top:30px}
-.hcta span{font-size:15px;opacity:.85;max-width:16em}
-.bigbtn{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:0 30px;border-radius:999px;background:var(--onf);color:var(--field);font:700 19px 'Instrument Sans',sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(2,30,32,.28);transition:transform .2s,box-shadow .2s}
-.bigbtn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(2,30,32,.34)}
-.bigbtn:active{transform:scale(.98)}
-nav .ghost.go{background:var(--onf);color:var(--field);border-color:var(--onf)}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px 'Instrument Sans',sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(2,30,32,.3);opacity:0;transform:translateY(20px) scale(.95);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.3,.7,.2,1.3)}
-.fab.on{opacity:1;transform:none;pointer-events:auto}
-#simulador{scroll-margin-top:10px}
-.flash{animation:flash 1.4s ease-out}
-@keyframes flash{0%{box-shadow:0 0 0 0 rgba(11,184,191,.6)}100%{box-shadow:0 0 0 18px rgba(11,184,191,0)}}
-/* acta */
-.sheet{background:#fff;color:#072A2D;border-radius:4px;padding:30px;box-shadow:0 40px 80px rgba(2,40,42,.2),0 2px 6px rgba(2,40,42,.08);transform:rotate(-2deg);max-width:420px;justify-self:center;width:100%}
-.sheet .logo{color:#0BB8BF;width:58px}
-.sheet .h{height:12px;width:68%;background:#072A2D;border-radius:3px;margin:16px 0 14px}
-.sheet .bx{background:#E6F8F8;border-radius:6px;padding:14px;margin-bottom:14px}
-.sheet .bx i{display:block;height:8px;width:48%;background:#9CC3C4;border-radius:3px}.sheet .bx b{display:block;height:22px;width:62%;background:#0BB8BF;border-radius:4px;margin-top:8px}
-.sheet svg{width:100%;height:auto;margin-bottom:10px;border-bottom:1px solid #D3E7E7}
-.sheet .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #E6F0F0}.sheet .r i{height:7px;width:40%;background:#D3E7E7;border-radius:3px}.sheet .r i+i{width:18%;background:#9CC3C4}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font:700 17px 'Instrument Sans',sans-serif;border:0;cursor:pointer;background:var(--ink);color:var(--bg);margin-top:28px;transition:transform .15s}
-.btn:active{transform:scale(.98)}
+.subv .num{font-size:clamp(46px,5vw,64px);color:var(--inc);display:block;margin-top:4px}
 footer{background:var(--field);color:var(--onf)}
 footer .in{display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 footer p{max-width:40em;font-size:15px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:50;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 16px 'Instrument Sans',sans-serif;text-decoration:none;box-shadow:0 12px 30px rgba(2,30,32,.3);opacity:0;transform:translateY(20px) scale(.95);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.3,.7,.2,1.3)}
+.fab.on{opacity:1;transform:none;pointer-events:auto}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(11,184,191,.6)}100%{box-shadow:0 0 0 18px rgba(11,184,191,0)}}
 
-@media(max-width:960px){.hero,.chartwrap,.hundred,.split,.sim{grid-template-columns:minmax(0,1fr)}.out{position:static}.steps{grid-template-columns:minmax(0,1fr)}.step,.step+.step{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}}
-@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}nav .links{display:none}.stairs{height:240px}.stair .rg{font-size:17px}.stk div{padding:8px}.stk div span{display:none}}
+@media(max-width:960px){.out .next{display:none}.hero,.chartwrap,.hundred,.split,.sim,.balg{grid-template-columns:minmax(0,1fr)}.out{position:static}.steps{grid-template-columns:minmax(0,1fr)}.step,.step+.step{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}}
+@media(max-width:760px){.navwrap{position:sticky;top:0;box-shadow:0 4px 14px rgba(2,30,32,.15)}nav{padding-block:10px;gap:10px}nav .logo{width:64px}.navbtn{margin-left:auto;padding:0 14px}.menubtn{display:inline-flex}.tabs{display:block}nav .links{display:none}.sumg{grid-template-columns:minmax(0,1fr)}.fab{display:none}html{scroll-padding-top:64px}.out{top:64px}}
+@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:28px minmax(0,1fr)}.item>.pw,.item>.fi,.item>.val,.item>.calc{grid-column:2}.item .val{text-align:left}.stairs{height:230px}.stair .rg{font-size:16px}.stk div{padding:8px}.stk div span{display:none}.chip{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<header class="top">
- <nav>
+<div class="navwrap">
+ <nav class="topnav" id="topnav">
   <span class="logo" role="img" aria-label="ACES"></span>
-  <div class="links"><a href="#grafico">Gráfico</a><a href="#como">Cómo se calcula</a><a href="#tramos">Tramos</a><a href="#subvencion">Subvención</a><a href="#simulador">Simulador</a></div>
-  <a class="ghost go" href="#simulador">Cargar datos</a>
+  <div class="links"><a href="#simulador">Simulador</a><a href="#grafica">Gráfica</a><a href="#balanza">Balanza</a><a href="#subvencion">ACES reintegra</a><a href="#tramos">Comisiones</a><a href="#como">Estructura de cálculo</a></div>
+  <a class="navbtn go" href="#simulador">Cargar datos</a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>Menú</button>
+  <div class="menu" id="menu" hidden>
+   <a href="#simulador">Simulador</a><a href="#grafica">Gráfica</a><a href="#balanza">Balanza</a><a href="#resumen">Resumen y PDF</a><a href="#subvencion">ACES reintegra</a><a href="#tramos">Comisiones asistente</a><a href="#como">Estructura de cálculo</a>
+  </div>
  </nav>
+</div>
+<header class="top">
  <div class="hero">
   <div>
    <p class="tag">Colportaje Permanente, herramienta para directores</p>
    <h1>¿La campaña se paga sola?</h1>
-   <p class="lede">Ponga en la balanza lo que recibe el campo y todo lo que cuesta sostener un equipo de colportores. Mueva la compra del equipo y vea dónde está el equilibrio.</p>
-   <div class="hcta"><a class="bigbtn go" href="#simulador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Cargar mis datos</a><span>Son 2 minutos. Después descargue el informe en PDF.</span></div>
+   <p class="lede">Cargue los egresos y los ingresos de su campo y vea desde qué compra del equipo la campaña se autofinancia. Nada se envía ni se registra: solo usted ve sus números y puede descargar el informe en PDF.</p>
   </div>
-  <div class="scale">
-   <svg id="bal" viewBox="0 0 600 330" role="img" aria-labelledby="balsum"><title id="balsum">Balanza de ingresos y costos del campo</title></svg>
-   <div class="verdict"><div class="chip" id="chip" aria-live="polite"><span class="num" id="hres">—</span><span id="hlab">resultado del campo</span></div></div>
-   <div class="ctrl">
-    <div class="row"><label for="compra" style="font-weight:600">Compra del equipo en la campaña</label><b id="lc">—</b></div>
-    <div class="rail">
-     <input type="range" id="compra" min="0" max="80000000" step="250000" value="36000000">
-     <div class="notch" id="notch">Equilibrio</div>
-    </div>
-    <div class="row">
-     <label class="sw" for="sub"><input type="checkbox" role="switch" id="sub" checked> Con subvención ACES</label>
-     <span class="diff" id="diff"></span>
-    </div>
-    <p class="demo">Ejemplo ilustrativo: 8 colportores, 3 meses. Cargue sus datos en el simulador.</p>
-   </div>
+  <div class="hcta">
+   <a class="bigbtn go" href="#simulador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Cargar mis datos</a>
+   <span>Son unos minutos. Al terminar, descargue el informe para el acta de junta.</span>
   </div>
  </div>
 </header>
 
-<section class="band" id="grafico">
+<div class="tabs" id="tabs"><div class="scroll">
+ <a href="#simulador">Simulador</a><a href="#grafica">Gráfica</a><a href="#balanza">Balanza</a><a href="#subvencion">ACES reintegra</a><a href="#tramos">Comisiones asistente</a><a href="#como">Estructura de cálculo</a>
+</div></div>
+
+<section class="band" id="grafica">
  <div class="in">
   <h2>¿Desde qué compra el campo deja de perder?</h2>
   <div class="chartwrap">
    <div>
-    <p class="lede" id="chsum">—</p>
+    <p class="lede" id="chsum">Cuando cargue los datos, acá va a ver la compra mínima del equipo y cuánto le falta o le sobra con la compra actual.</p>
     <div class="facts">
      <div class="f1"><span>Compra mínima para autofinanciarse</span><b class="num" id="hbe">—</b></div>
      <div><span>Por colportor en la campaña</span><b class="num" id="hbe2">—</b></div>
@@ -289,62 +325,40 @@ footer p{max-width:40em;font-size:15px}
    </div>
    <div>
     <p class="ctitle">Ingresos y costos del campo, en pesos, según la compra total del equipo</p>
-    <svg id="ch" role="img" aria-describedby="chsum"></svg>
-    <div class="ctrl2">
+    <div class="plot">
+     <span class="badge">Ejemplo · se borra al cargar su primer dato</span>
+     <svg id="ch" role="img" aria-describedby="chsum"></svg>
+     <div class="empty" id="chEmpty"><p>Siga cargando: falta al menos un egreso para dibujar su punto de equilibrio.</p><a class="bigbtn go" href="#simulador">Cargar datos</a></div>
+    </div>
+    <div class="ctrl">
      <div class="row"><label for="compra2" style="font-weight:600">Compra del equipo en la campaña</label><b id="lc2">—</b></div>
-     <div class="rail"><input type="range" id="compra2" min="0" max="80000000" step="250000" value="36000000"><div class="notch" id="notch2">Equilibrio</div></div>
+     <div class="rail"><input type="range" id="compra2" min="0" max="1000000" step="50000" value="0"><div class="notch" id="notch2"></div></div>
      <div class="row"><label class="sw" for="sub2"><input type="checkbox" role="switch" id="sub2" checked> Con subvención ACES</label><span class="diff" id="diff2"></span></div>
     </div>
     <details class="tb"><summary>Ver los números del gráfico</summary><div class="scroll"><table id="tbl"></table></div></details>
    </div>
   </div>
-  <div class="hundred">
-   <div><b class="num" id="m100">$14</b><h3>de cada $100 que compra el equipo quedan para los costos fijos</h3></div>
-   <div>
-    <p class="lede" style="margin:0 0 18px">El campo recibe el <b id="pf1">30%</b> como fondo de estímulo. De ahí sale la parte del asistente que crece con las ventas. El resto es el margen que paga sueldo, auxilios y gastos.</p>
-    <div class="stk" id="st" aria-hidden="true"></div>
-    <div class="stkcap"><span>Compra de $100</span><span id="stcap"></span></div>
+ </div>
+</section>
+
+<section class="band balb" id="balanza">
+ <div class="in balg">
+  <div>
+   <h2>La balanza del campo</h2>
+   <p class="lede">De un lado, lo que recibe el campo; del otro, lo que cuesta. Mueva la compra del equipo y vea hacia dónde se inclina.</p>
+  </div>
+  <div>
+   <div class="scale">
+    <span class="badge">Ejemplo · se borra al cargar su primer dato</span>
+    <svg id="bal" viewBox="0 0 600 330" role="img" aria-label="Balanza de ingresos y costos del campo"></svg>
+    <div class="empty" id="balEmpty"><p>Siga cargando: la balanza se mueve cuando haya al menos un egreso.</p><a class="bigbtn go" href="#simulador">Cargar datos</a></div>
    </div>
-  </div>
- </div>
-</section>
-
-<section class="band paper" id="como">
- <div class="in">
-  <h2>Tres cuentas y un punto</h2>
-  <p class="lede">Se marca qué conceptos aplican a cada campo, para que el resultado sea el de ese equipo y no un promedio.</p>
-  <div class="steps">
-   <div class="step c1"><span class="n">Primero</span><h3>Lo que cuesta</h3>
-    <ul><li><b>Sueldo bruto</b> del asistente, por mes</li><li><b>Comisión</b> según tramo, más <b>movilización</b> 5% y <b>viáticos</b> 2%</li><li><b>Otros auxilios</b> de la campaña</li><li><b>Gastos operativos</b>: escuela, asambleas y visitas, ayudas e incentivos</li></ul>
-    <p class="eq">Costos = fijos + % variable × compra</p></div>
-   <div class="step c2"><span class="n">Segundo</span><h3>Lo que recibe el campo</h3>
-    <ul><li><b>Fondo de estímulo</b>: 30% de las compras del equipo</li><li><b>Subvención ACES</b>, si se incluye: reintegro sobre los gastos del asistente, con tope mensual</li></ul>
-    <p class="eq">Ingresos = 30% × compra + subvención</p></div>
-   <div class="step"><span class="n">Tercero</span><h3>El punto</h3>
-    <ul><li>La compra donde ingresos y costos se igualan</li><li>En total, por colportor y por mes</li><li>Con el superávit o déficit de la compra actual</li></ul>
-    <p class="eq">Punto = (fijos − subvención) ÷ margen</p></div>
-  </div>
- </div>
-</section>
-
-<section class="band dark" id="tramos">
- <div class="in">
-  <h2>Cada tramo sube la comisión y achica el margen</h2>
-  <p class="lede">El tramo sale de la compra mensual del equipo dividida por el FMR: con la compra total se usa el promedio del período; mes a mes, cada mes tiene su propio tramo. Al cruzar un tramo, la comisión se aplica sobre toda la compra: por eso la línea de costos del gráfico da saltos.</p>
-  <div class="stairs" id="stairs"></div>
- </div>
-</section>
-
-<section class="band" id="subvencion">
- <div class="in split">
-  <div>
-   <h2>ACES reintegra parte del asistente, hasta un tope</h2>
-   <p class="lede">Se reintegra el <b>33%</b> del sueldo bruto y los otros auxilios, sin pasar el <b>75% de un FMR por mes</b>. Se puede incluir o excluir del cálculo con el interruptor de la balanza.</p>
-   <div class="chips"><span class="chip2 y">Sueldo bruto</span><span class="chip2 y">Otros auxilios</span><span class="chip2 n">Comisión</span><span class="chip2 n">Movilización</span><span class="chip2 n">Viáticos</span></div>
-  </div>
-  <div>
-   <div class="meter" id="meter"></div>
-   <div class="subv" style="margin-top:26px"><span id="svl">Subvención que recibe el campo</span><b class="num" id="svn">—</b><span class="small" id="svn2" style="color:var(--mut);font-size:15px"></span></div>
+   <div class="verdict" id="verd"><div class="chip" id="chip" aria-live="polite"><span class="num" id="hres">—</span><span id="hlab">resultado del campo</span></div></div>
+   <div class="ctrl">
+    <div class="row"><label for="compra" style="font-weight:600">Compra del equipo en la campaña</label><b id="lc">—</b></div>
+    <div class="rail"><input type="range" id="compra" min="0" max="1000000" step="50000" value="0"><div class="notch" id="notch"></div></div>
+    <div class="row"><label class="sw" for="sub"><input type="checkbox" role="switch" id="sub" checked> Con subvención ACES</label><span class="diff" id="diff"></span></div>
+   </div>
   </div>
  </div>
 </section>
@@ -352,9 +366,9 @@ footer p{max-width:40em;font-size:15px}
 <section class="band paper" id="simulador">
  <div class="in">
   <h2>Cargue los números de su campo</h2>
-  <p class="lede">Todo se recalcula al escribir: la balanza, el gráfico, los tramos y la subvención. Nada se envía ni se registra: los números quedan solo en este navegador y el informe se descarga en PDF.</p>
+  <p class="lede">Todo se recalcula mientras escribe. Marque o desmarque cada casillero para incluir o excluir ese concepto del cálculo. Puede usar decimales con coma, por ejemplo 22,5.</p>
   <div class="sim">
-   <div>
+   <form id="form" onsubmit="return false" novalidate>
     <fieldset id="cmpf"><legend>La compra del equipo</legend>
      <div class="seg" role="radiogroup" aria-label="Cómo carga la compra">
       <label><input type="radio" name="modo" value="total" id="m_total"><span>Total del período</span></label>
@@ -363,46 +377,100 @@ footer p{max-width:40em;font-size:15px}
      <p class="hint" id="mhint"></p>
      <div id="cmp" class="fields"></div>
     </fieldset>
-    <form id="fields" onsubmit="return false"></form>
-   </div>
+    <fieldset><legend>Para el informe</legend><div class="fields" id="fInf"></div></fieldset>
+    <fieldset><legend>La campaña</legend><div class="fields" id="fCamp"></div></fieldset>
+    <fieldset><legend>Egresos</legend><div id="fEg"></div></fieldset>
+    <fieldset><legend>Ingresos</legend><div id="fIn"></div></fieldset>
+    <div class="after">
+     <p>¿Listo? Vea el resultado:</p>
+     <div class="acts">
+      <a class="act pri" href="#grafica">Ir al gráfico</a>
+      <a class="act" href="#balanza">Ir a la balanza</a>
+      <button class="act" id="pdf3" type="button">Exportar informe PDF</button>
+     </div>
+     <p class="pmsg" id="pmsg3" role="status" style="color:var(--mut)"></p>
+    </div>
+   </form>
    <div class="out" aria-live="polite">
     <div class="k"><span>Compra mínima del equipo</span><b id="o1">—</b></div>
     <div class="k s"><span>Por colportor en la campaña</span><b id="o2">—</b></div>
     <div class="k s"><span>Por mes, todo el equipo</span><b id="o3">—</b></div>
-    <div class="k s"><span>Costos con la compra actual</span><b id="o4">—</b></div>
-    <button class="pdf" id="pdf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar informe PDF</button>
+    <div class="k s"><span>Resultado con la compra cargada</span><b id="o4">—</b></div>
+    <p class="wait" id="wait">Complete al menos un egreso y el fondo de estímulo para ver el resultado.</p>
+    <div class="next" id="next">
+     <button class="pri" id="pdf" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar informe PDF</button>
+     <a href="#grafica">Ir al gráfico</a>
+     <a href="#balanza">Ir a la balanza</a>
+    </div>
     <p class="pmsg" id="pmsg" role="status"></p>
-    <button class="reset" id="reset" type="button" style="color:#9CC3C4">Volver al ejemplo</button>
-   </div>
-  </div>
-  <div class="sum">
-   <h3>Resumen de egresos e ingresos con la compra cargada</h3>
-   <div class="sumg">
-    <div><table id="tEg" class="st"></table></div>
-    <div><table id="tIn" class="st"></table><div class="resbox" id="resbox"></div></div>
+    <button class="reset" id="reset" type="button">Borrar todos los datos</button>
    </div>
   </div>
  </div>
 </section>
 
-<section class="band" id="acta">
+<section class="band" id="resumen">
+ <div class="in">
+  <h2>Resumen de egresos e ingresos</h2>
+  <p class="lede">Con la compra cargada en el simulador. Lo tachado está excluido del cálculo.</p>
+  <div class="sumg">
+   <div><table id="tEg" class="st eg"></table></div>
+   <div><table id="tIn" class="st in"></table><div class="resbox" id="resbox"></div></div>
+  </div>
+  <div class="pdfrow"><button class="btn" id="pdf2" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar informe PDF</button><span class="pmsg" id="pmsg2" role="status" style="color:var(--mut)">A4 con fondo blanco, listo para el acta de junta.</span></div>
+ </div>
+</section>
+
+<section class="band paper" id="como">
+ <div class="in">
+  <h2>Estructura de cálculo</h2>
+  <p class="lede">Tres cuentas y un punto. Cada concepto se puede incluir o excluir en el simulador, para que el resultado sea el de ese campo y no un promedio.</p>
+  <div class="steps">
+   <div class="step c1"><span class="n">Primero</span><h3>Egresos</h3>
+    <ul><li><b>Asistente base</b>: sueldo bruto del período y otros auxilios</li><li><b>Asistente variable</b>: comisión según tramo, movilización y viáticos</li><li><b>Gastos operativos</b>: escuela, asambleas y visitas, ayudas e incentivos, otros</li></ul>
+    <p class="eq">Egresos = fijos + % variable × compra</p></div>
+   <div class="step c2"><span class="n">Segundo</span><h3>Ingresos</h3>
+    <ul><li><b>Fondo de estímulo</b>: porcentaje de las compras del equipo</li><li><b>Ayuda de ACES</b>, si se incluye: reintegro sobre el asistente base, con tope mensual</li></ul>
+    <p class="eq">Ingresos = % fondo × compra + ayuda ACES</p></div>
+   <div class="step"><span class="n">Tercero</span><h3>El punto</h3>
+    <ul><li>La compra donde ingresos y egresos se igualan</li><li>En total, por colportor y por mes</li><li>Con el superávit o déficit de la compra cargada</li></ul>
+    <p class="eq">Punto = (fijos − ayuda ACES) ÷ margen</p></div>
+  </div>
+  <div class="hundred" id="h100" hidden>
+   <div><b class="num" id="m100">—</b><h3>de cada $100 que compra el equipo quedan para los costos fijos</h3></div>
+   <div>
+    <p class="lede" style="margin:0 0 18px">El campo recibe el <b id="pf1">—</b> como fondo de estímulo. De ahí sale la parte variable del asistente. El resto es el margen que paga el asistente base y los gastos operativos.</p>
+    <div class="stk" id="st" aria-hidden="true"></div>
+    <div class="stkcap"><span>Compra de $100</span><span id="stcap"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="tramos">
+ <div class="in">
+  <h2>Comisiones del asistente: cada tramo sube la comisión y achica el margen</h2>
+  <p class="lede">El tramo sale de la compra mensual del equipo dividida por el FMR. Con la compra total se usa el promedio del período; mes a mes, cada mes tiene su propio tramo. Al cruzar un tramo, la comisión se aplica sobre toda la compra de ese mes: por eso la línea de costos del gráfico da saltos.</p>
+  <div class="stairs" id="stairs"></div>
+ </div>
+</section>
+
+<section class="band" id="subvencion">
  <div class="in split">
   <div>
-   <h2>Un informe en blanco para el acta de junta</h2>
-   <p class="lede">Un PDF tamaño A4 con fondo blanco: el punto de autofinanciamiento, la comparación con y sin subvención, el gráfico, el detalle de costos e ingresos, los supuestos y renglones para las observaciones. Sin registro ni cuenta.</p>
-   <button class="btn" id="pdf2" type="button">Descargar informe PDF</button>
-   <p class="pmsg" id="pmsg2" role="status" style="color:var(--mut)"></p>
+   <h2>ACES reintegra parte del asistente, hasta un tope</h2>
+   <p class="lede">Se reintegra un porcentaje del asistente base (sueldo bruto y otros auxilios), sin pasar un tope mensual medido en FMR. Los valores habituales son 33% y 75% de un FMR por mes; se cargan en el simulador y se puede excluir del cálculo con su casillero o con los interruptores.</p>
+   <div class="chips"><span class="chip2 y">Sueldo bruto</span><span class="chip2 y">Otros auxilios</span><span class="chip2 n">Comisión</span><span class="chip2 n">Movilización</span><span class="chip2 n">Viáticos</span></div>
   </div>
-  <div class="sheet" aria-hidden="true">
-   <span class="logo"></span><div class="h"></div>
-   <div class="bx"><i></i><b></b></div>
-   <svg viewBox="0 0 200 70"><polyline points="0,62 200,8" fill="none" stroke="#05686C" stroke-width="3"/><polyline points="0,40 70,30 70,26 120,20 120,16 200,2" fill="none" stroke="#FF5A3C" stroke-width="3"/><circle cx="108" cy="33" r="5" fill="#fff" stroke="#072A2D" stroke-width="2.5"/></svg>
-   <div class="r"><i></i><i></i></div><div class="r"><i></i><i></i></div><div class="r"><i></i><i></i></div>
+  <div>
+   <div class="meter" id="meter"></div>
+   <div class="subv" style="margin-top:26px"><span id="svl">Ayuda de ACES que recibe el campo</span><b class="num" id="svn">—</b><span id="svn2" style="color:var(--mut);font-size:15px"></span></div>
   </div>
  </div>
 </section>
 
 <a class="fab go" id="fab" href="#simulador" aria-hidden="true" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Cargar datos</a>
+
 <footer class="band" style="padding-block:44px">
  <div class="in">
   <span class="logo" role="img" aria-label="ACES" style="width:104px"></span>
@@ -412,83 +480,90 @@ footer p{max-width:40em;font-size:15px}
 
 <script>
 {
-const DEF={campo:'',asis:'',sub:true,meses:3,n:8,fmr:1000000,sueldo:1300000,aux:600000,esc:900000,asamb:700000,ayudas:600000,otros:300000,pf:30,psub:33,ptope:75,compra:36000000,modo:'total',mv:[]};
-const GROUPS=[
- ['Para el informe',[['campo','Nombre del campo','',0,'t'],['asis','Nombre del asistente','',0,'t']]],
- ['La campaña',[['meses','Meses de campaña','',1],['n','Cantidad de colportores','',1],['fmr','Valor del FMR','en $',50000],['pf','Fondo de estímulo','% de las compras',1]]],
- ['El asistente',[['sueldo','Sueldo bruto','por mes',50000],['aux','Otros auxilios','total de la campaña',50000],['psub','Reintegro ACES','% del sueldo y auxilios',1],['ptope','Tope ACES','% de un FMR por mes',1]]],
- ['Gastos operativos',[['esc','Escuela de colportores','total',50000],['asamb','Asambleas y visitas','total',50000],['ayudas','Ayudas e incentivos','total',50000],['otros','Otros gastos','total',50000]]]
-];
-const MOV=5,VIA=2;
-let S={...DEF};
-try{const sv=JSON.parse(localStorage.getItem('aces-pa')||'null');if(sv){if(sv.gastos!=null&&sv.esc==null){sv.esc=0;sv.asamb=0;sv.ayudas=0;sv.otros=sv.gastos}S={...DEF,...sv}}}catch(e){}
-const GO=()=>S.esc+S.asamb+S.ayudas+S.otros;
+const ON={sueldo:true,aux:true,com:true,mov:true,via:true,esc:true,asamb:true,ayudas:true,otros:true,fondo:true};
+const DEF={campo:'',asis:'',sub:true,meses:0,n:0,fmr:0,sueldo:0,aux:0,esc:0,asamb:0,ayudas:0,otros:0,pf:30,pmov:5,pvia:2,psub:33,ptope:75,compra:0,modo:'total',mv:[],on:{...ON}};
+const KEY='aces-pa2';
+const EX={...structuredClone(DEF),meses:3,n:8,fmr:1000000,sueldo:1300000,aux:600000,esc:900000,asamb:700000,ayudas:600000,otros:300000,compra:36000000};
+const demo=()=>!S.touched;
+function withV(fn){const S0=S;if(demo())S={...EX,sub:S0.sub};try{return fn()}finally{S=S0}}
+let S=structuredClone(DEF);
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv)S={...structuredClone(DEF),...sv,on:{...ON,...(sv.on||{})}}}catch(e){}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('es-AR');
 const mill=n=>'$'+(n/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M';
+const nf=(v,d=2)=>(+v||0).toLocaleString('es-AR',{maximumFractionDigits:d});
 const $=id=>document.getElementById(id);
 const tramo=u=>u<=4.5?0:u<=6.5?5:u<=9?7:9;
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
+/* parse "22,5", "1.300.000", "1300000,50" */
+function pn(t){t=String(t).trim().replace(/\s|\$|%/g,'');if(!t)return 0;
+ if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');
+ else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+ const v=parseFloat(t);return isFinite(v)&&v>=0?v:NaN}
+const on=k=>S.on[k]!==false;
+const M_=()=>Math.max(1,Math.round(S.meses)||1);
 
 function mv(m){const a=(S.mv||[]).slice(0,m).map(x=>+x||0);while(a.length<m)a.push(a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):Math.round(S.compra/m));return a}
 function wts(m){if(S.modo==='mes'){const v=mv(m),t=v.reduce((a,b)=>a+b,0);if(t>0)return v.map(x=>x/t)}return Array(m).fill(1/m)}
-function setTotal(c){if(S.modo==='mes'){const v=mv(Math.max(1,S.meses)),t=v.reduce((a,b)=>a+b,0),m=v.length;S.mv=t>0?v.map(x=>Math.round(x*c/t)):v.map(()=>Math.round(c/m))}S.compra=c}
+function setTotal(c){if(S.modo==='mes'){const v=mv(M_()),t=v.reduce((a,b)=>a+b,0),m=v.length;S.mv=t>0?v.map(x=>Math.round(x*c/t)):v.map(()=>Math.round(c/m))}S.compra=c}
 function model(o){const S0=S;if(o)S={...S,...o};try{return model_()}finally{S=S0}}
 function model_(){
- const m=Math.max(1,S.meses),f=S.fmr;
- const fijos=S.sueldo*m+S.aux+GO();
- const reint=S.psub/100*(S.sueldo*m+S.aux), tope=S.ptope/100*f*m, subvT=Math.min(reint,tope), subv=S.sub?subvT:0;
+ const m=M_(),f=S.fmr;
+ const sue=on('sueldo')?S.sueldo*m:0,aux=on('aux')?S.aux:0;
+ const gastos=['esc','asamb','ayudas','otros'].reduce((a,k)=>a+(on(k)?S[k]:0),0);
+ const fijos=sue+aux+gastos;
+ const reint=S.psub/100*(sue+aux),tope=S.ptope/100*f*m,subvT=Math.min(reint,tope),subv=S.sub?subvT:0;
+ const pf=on('fondo')?S.pf:0,pmov=on('mov')?S.pmov:0,pvia=on('via')?S.pvia:0,useCom=on('com')&&f>0;
  const w=wts(m);
- const com=c=>f>0?w.reduce((a,wi)=>a+tramo(c*wi/f)*c*wi/100,0):0;
+ const com=c=>useCom?w.reduce((a,wi)=>a+tramo(c*wi/f)*c*wi/100,0):0;
  const cp=c=>c>0?com(c)/c*100:0;
- const cost=c=>fijos+com(c)+(MOV+VIA)/100*c;
- const inc=c=>S.pf/100*c+subv;
- const bps=f>0?[...new Set(w.filter(x=>x>0).flatMap(wi=>[4.5,6.5,9].map(T=>T*f/wi)))].sort((a,b)=>a-b):[];
- const bmax=bps.length?bps[bps.length-1]:9*f*m;
- let be=NaN;const mgL=(S.pf-(f>0?9:0)-MOV-VIA)/100;
+ const cost=c=>fijos+com(c)+(pmov+pvia)/100*c;
+ const inc=c=>pf/100*c+subv;
+ const bps=useCom?[...new Set(w.filter(x=>x>0).flatMap(wi=>[4.5,6.5,9].map(T=>T*f/wi)))].sort((a,b)=>a-b):[];
+ const bmax=bps.length?bps[bps.length-1]:0;
+ let be=NaN;const mgL=(pf-(useCom?9:0)-pmov-pvia)/100;
  if(mgL>0){const hi=Math.max(bmax,(fijos-subv)/mgL)*1.05+1,N=3000,d=c=>inc(c)-cost(c);let last=-1;
   for(let i=0;i<=N;i++)if(d(hi*i/N)<0)last=i;
   if(last<0)be=0;else if(last<N){let a=hi*last/N,b=hi*(last+1)/N;for(let k=0;k<50;k++){const mid=(a+b)/2;if(d(mid)<0)a=mid;else b=mid}be=b}}
- return {m,f,w,fijos,reint,tope,subv,subvT,cp,com,cost,inc,be,bps,bmax};
+ return {m,f,w,sue,aux,gastos,fijos,reint,tope,subv,subvT,pf,pmov,pvia,useCom,cp,com,cost,inc,be,bps,bmax};
 }
 function niceTicks(max){const raw=max/4,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const o=[];for(let v=0;v<=max;v+=s)o.push(v);return o}
-function span(M){const base=Math.max(isFinite(M.be)?M.be*1.7:0,M.bmax*1.15,1e6);return {base,xmax:Math.ceil(Math.max(base,S.compra)/1e6)*1e6}}
+function span(M){const base=Math.max(isFinite(M.be)?M.be*1.7:0,M.bmax*1.15,S.compra*1.2,1e6);return {base,xmax:Math.ceil(Math.max(base,S.compra)/1e6)*1e6}}
+const hasData=M=>M.fijos>0;
+/* rows shared by summary and PDF: [group,label,value,detail,included] */
+function rows(M,c){const eff=Math.round(M.cp(c)*10)/10;return{
+ EG:[['Asistente base','Sueldo bruto',S.sueldo*M.m,M.m+' × '+money(S.sueldo),on('sueldo')],['','Otros auxilios',S.aux,'',on('aux')],
+  ['Asistente variable','Comisión',on('com')?M.com(c):0,M.f>0?nf(eff,1)+'%'+(S.modo==='mes'?' efectivo':''):'falta el FMR',on('com')],['','Movilización',S.pmov/100*c,nf(S.pmov)+'%',on('mov')],['','Viáticos',S.pvia/100*c,nf(S.pvia)+'%',on('via')],
+  ['Gastos operativos','Escuela de colportores',S.esc,'',on('esc')],['','Asambleas y visitas',S.asamb,'',on('asamb')],['','Ayudas e incentivos',S.ayudas,'',on('ayudas')],['','Otros gastos',S.otros,'',on('otros')]],
+ IN:[['','Fondo de estímulo',S.pf/100*c,nf(S.pf)+'% de '+mill(c),on('fondo')],['','Ayuda de ACES',M.subvT,S.sub?'':'excluida',S.sub]]}}
 
 /* tweened numbers */
 const tw=new Map();
-function anim(el,to,fmt){
- const from=tw.get(el)??to;tw.set(el,to);
+function anim(el,to,fmt){const from=tw.get(el)??to;tw.set(el,to);
  if(RM.matches||from===to){el.textContent=fmt(to);return}
- const t0=performance.now(),d=480;
- const st=t=>{const k=Math.min(1,(t-t0)/d),e=1-(1-k)**3;el.textContent=fmt(from+(to-from)*e);if(k<1&&tw.get(el)===to)requestAnimationFrame(st)};
- requestAnimationFrame(st);
-}
+ const t0=performance.now(),d=450;const st=t=>{const k=Math.min(1,(t-t0)/d),e=1-(1-k)**3;el.textContent=fmt(from+(to-from)*e);if(k<1&&tw.get(el)===to)requestAnimationFrame(st)};requestAnimationFrame(st)}
 
-/* balance with spring */
+/* balance */
 const bal=$('bal');
-bal.innerHTML=`<path class="ln" d="M300 120 L300 300"/><path class="pan" d="M250 312 h100 l-14 -12 h-72 z"/>
-<path class="ac" d="M286 120 h28 l-14 -26 z"/>
+bal.innerHTML=`<path class="ln" d="M300 120 L300 300"/><path class="pan" d="M250 312 h100 l-14 -12 h-72 z"/><path class="ac" d="M286 120 h28 l-14 -26 z"/>
 <g id="beam"><path class="ln" d="M90 0 H510" style="stroke-width:6"/><circle cx="90" cy="0" r="6" class="ac"/><circle cx="510" cy="0" r="6" class="ac"/></g>
 <g id="pL"><path class="th" d="M0 0 L-62 92 M0 0 L62 92"/><path class="pan" d="M-74 92 h148 a74 22 0 0 1 -148 0z"/><text class="lab" y="140" text-anchor="middle">Lo que recibe el campo</text><text class="amt" id="aL" y="182" text-anchor="middle">—</text></g>
 <g id="pR"><path class="th" d="M0 0 L-62 92 M0 0 L62 92"/><path class="pan" d="M-74 92 h148 a74 22 0 0 1 -148 0z"/><text class="lab" y="140" text-anchor="middle">Lo que cuesta</text><text class="amt" id="aR" y="182" text-anchor="middle">—</text></g>`;
-const beam=$('beam'),pL=$('pL'),pR=$('pR');
-let ang=0,vel=0,tgt=0,raf=0;
-function place(a){const r=a*Math.PI/180,dx=210*Math.cos(r),dy=210*Math.sin(r),cy=94;
- beam.setAttribute('transform',`translate(300 ${cy}) rotate(${a}) translate(-300 0)`);
- pL.setAttribute('transform',`translate(${300-dx} ${cy-dy})`);pR.setAttribute('transform',`translate(${300+dx} ${cy+dy})`)}
+const beam=$('beam'),pL=$('pL'),pR=$('pR');let ang=0,vel=0,tgt=0,raf=0;
+function place(a){const r=a*Math.PI/180,dx=210*Math.cos(r),dy=210*Math.sin(r),cy=94;beam.setAttribute('transform',`translate(300 ${cy}) rotate(${a}) translate(-300 0)`);pL.setAttribute('transform',`translate(${300-dx} ${cy-dy})`);pR.setAttribute('transform',`translate(${300+dx} ${cy+dy})`)}
 function spring(){const f=(tgt-ang)*.09;vel=(vel+f)*.82;ang+=vel;place(ang);if(Math.abs(vel)>.005||Math.abs(tgt-ang)>.01)raf=requestAnimationFrame(spring);else{ang=tgt;place(ang);raf=0}}
 function tilt(t){tgt=t;if(RM.matches){ang=t;place(t);return}if(!raf)raf=requestAnimationFrame(spring)}
 place(0);
 
 /* chart */
-const svg=$('ch'),rng=$('compra'),rng2=$('compra2');
-let X=null;
-function draw(){
+const svg=$('ch'),rng=$('compra'),rng2=$('compra2');let X=null;
+function draw(){withV(draw_)}
+function draw_(){
  const M=model(),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ if(!hasData(M)){svg.innerHTML='';X=null;return}
  const pl=54,pr=16,pt=16,pb=30,{xmax}=span(M);
- const ymax=Math.max(M.cost(xmax),M.inc(xmax))*1.08;
- const x=c=>pl+c/xmax*(W-pl-pr),y=v=>H-pb-v/ymax*(H-pt-pb);
- X={xmax,pl,pr,W};
+ const ymax=Math.max(M.cost(xmax),M.inc(xmax),1)*1.08;
+ const x=c=>pl+c/xmax*(W-pl-pr),y=v=>H-pb-v/ymax*(H-pt-pb);X={xmax,pl,pr,W};
  let pts=[[0,M.cost(0)]];for(const b of M.bps)if(b<xmax){pts.push([b,M.cost(b)]);pts.push([b+1,M.cost(b+1)])}pts.push([xmax,M.cost(xmax)]);
  const cp='M'+pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('L');
  const dense=[];for(let i=0;i<=200;i++)dense.push(xmax*i/200);
@@ -502,112 +577,147 @@ function draw(){
  g+=`<text class="lab" x="${x(lx)}" y="${ci+(up?-10:22)}" style="fill:var(--inc)">Lo que recibe el campo</text><text class="lab" x="${x(lx)}" y="${cc+(up?22:-10)}" style="fill:var(--coral)">Lo que cuesta</text>`;
  const cx=x(S.compra),rt=cx>W*.6;
  g+=`<line class="mark" x1="${cx}" x2="${cx}" y1="${pt}" y2="${H-pb}"/><circle cx="${cx}" cy="${y(M.inc(S.compra))}" r="5" fill="var(--inc)"/><circle cx="${cx}" cy="${y(M.cost(S.compra))}" r="5" fill="var(--coral)"/>`;
- g+=`<text x="${cx+(rt?-6:6)}" y="${pt+12}" class="lab" text-anchor="${rt?'end':'start'}" style="fill:var(--ink)">Compra actual</text>`;
+ g+=`<text x="${cx+(rt?-6:6)}" y="${pt+12}" class="lab" text-anchor="${rt?'end':'start'}" style="fill:var(--ink)">Compra cargada</text>`;
  if(isFinite(M.be)&&M.be<=xmax){const bx=x(M.be),by=y(M.inc(M.be)),near=Math.abs(bx-cx)<100,lft=near?bx<cx:bx>W*.6;
   g+=`<line x1="${bx}" x2="${bx}" y1="${by+8}" y2="${H-pb}" style="stroke:var(--ink);opacity:.3"/><circle class="pulse" cx="${bx}" cy="${by}" r="7"/><circle class="be" cx="${bx}" cy="${by}" r="7"/>`;
   g+=`<text class="lab" x="${bx+(lft?-8:8)}" y="${H-pb-10}" text-anchor="${lft?'end':'start'}" style="fill:var(--ink)">Equilibrio ${mill(M.be)}</text>`}
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
 
-function update(){
- const M=model(),Mo=model({sub:!S.sub}),ok=isFinite(M.be);
- const {base}=span(M);
- const mx=span(M).xmax;
- for(const [rg,nid] of [[rng,'notch'],[rng2,'notch2']]){rg.max=mx;rg.value=S.compra;rg.style.setProperty('--p',(S.compra/mx*100)+'%');
-  const nt=$(nid);nt.hidden=!ok;if(ok){nt.style.left=`calc(15px + (100% - 30px) * ${Math.min(1,M.be/mx)})`;nt.textContent='Equilibrio '+mill(M.be)}}
- $('lc2').textContent=money(S.compra);
+function update(){withV(updGraph);updRest()}
+function updGraph(){
+ const M=model(),Mo=model({sub:!S.sub}),data=hasData(M),ok=data&&isFinite(M.be),dm=demo();
+ for(const el of document.querySelectorAll('.plot,.scale,.facts,#verd'))el.classList.toggle('isdemo',dm);
+ const {xmax}=span(M);
+ for(const [rg,nid] of [[rng,'notch'],[rng2,'notch2']]){rg.max=xmax;rg.step=xmax>2e7?100000:10000;rg.value=S.compra;rg.disabled=!data;rg.style.setProperty('--p',(S.compra/xmax*100)+'%');
+  const nt=$(nid);nt.hidden=!ok;if(ok){nt.style.left=`calc(15px + (100% - 30px) * ${Math.min(1,M.be/xmax)})`;nt.textContent='Equilibrio '+mill(M.be)}}
+ $('lc').textContent=$('lc2').textContent=money(S.compra);
+ $('chEmpty').hidden=$('balEmpty').hidden=data||dm;$('verd').style.visibility=data?'visible':'hidden';
  const inc=M.inc(S.compra),cost=M.cost(S.compra),r=inc-cost;
- anim($('aL'),inc,mill);anim($('aR'),cost,mill);
- tilt(Math.max(-11,Math.min(11,(cost-inc)/Math.max(cost,inc,1)*70)));
- $('chip').className='chip'+(r<0?' neg':'');
- anim($('hres'),r,v=>(v>=0?'+':'')+money(v));
+ if(data){anim($('aL'),inc,mill);anim($('aR'),cost,mill);tilt(Math.max(-11,Math.min(11,(cost-inc)/Math.max(cost,inc,1)*70)))}else{$('aL').textContent=$('aR').textContent='—';tilt(0)}
+ $('chip').className='chip'+(r<0?' neg':'');anim($('hres'),r,v=>(v>=0?'+':'')+money(v));
  $('hlab').textContent=r>=0?'de superávit para el campo':'de déficit para el campo';
- $('lc').textContent=money(S.compra);
- $('sub').checked=S.sub;$('sub2').checked=S.sub;
- const beW=S.sub?M.be:Mo.be,beN=S.sub?Mo.be:M.be;
- $('diff').textContent=(isFinite(beW)&&isFinite(beN))?(S.sub?`Sin subvención, el equilibrio sube a ${mill(beN)}`:`Con subvención, bajaría a ${mill(beW)}`):'';
- $('diff2').textContent=$('diff').textContent;
- // chart texts
- anim($('hbe'),ok?M.be:0,v=>ok?money(v):'No se alcanza');
- anim($('hbe2'),ok?M.be/Math.max(1,S.n):0,v=>ok?money(v):'—');
- $('chsum').textContent=ok?`Con ${S.n} colportores y ${M.m} ${M.m==1?'mes':'meses'}, el campo se autofinancia cuando el equipo compra ${money(M.be)} o más. Hoy compra ${money(S.compra)}: ${r>=0?'sobran':'faltan'} ${money(Math.abs(r))}.`:'Con estos porcentajes la comisión se come todo el fondo: no hay una compra que alcance el equilibrio.';
+ $('sub').checked=$('sub2').checked=S.sub;
+ const beW=S.sub?M.be:Mo.be,beN=S.sub?Mo.be:M.be,dt=(data&&isFinite(beW)&&isFinite(beN)&&beW!==beN)?(S.sub?`Sin subvención, el equilibrio sube a ${mill(beN)}`:`Con subvención, bajaría a ${mill(beW)}`):'';
+ $('diff').textContent=$('diff2').textContent=dt;
+ const n=Math.max(1,Math.round(S.n)||1);
+ const fmtBe=v=>!data?'—':ok?money(v):'No se alcanza';
+ anim($('hbe'),ok?M.be:0,fmtBe);anim($('hbe2'),ok?M.be/n:0,v=>ok?money(v):'—');
+ $('chsum').textContent=dm?'Ejemplo ilustrativo: 8 colportores y 3 meses. Se borra apenas cargue su primer dato en el simulador.':!data?'Cuando cargue los datos, acá va a ver la compra mínima del equipo y cuánto le falta o le sobra con la compra actual.':ok?`Con ${n} ${n==1?'colportor':'colportores'} y ${M.m} ${M.m==1?'mes':'meses'}, el campo se autofinancia cuando el equipo compra ${money(M.be)} o más. Con la compra cargada, ${money(S.compra)}, ${r>=0?'sobran':'faltan'} ${money(Math.abs(r))}.`:'Con los porcentajes cargados, lo variable se come todo el fondo de estímulo: no hay compra que alcance el equilibrio.';
  // table
- const {xmax}=span(M),rows=[0,.25,.5,.75,1].map(k=>Math.round(xmax*k/1e5)*1e5);
- if(ok)rows.push(M.be);rows.push(S.compra);
- const uniq=[...new Set(rows.map(Math.round))].sort((a,b)=>a-b);
- $('tbl').innerHTML='<thead><tr><th>Compra del equipo</th><th>Ingresos</th><th>Costos</th><th>Resultado</th></tr></thead><tbody>'+uniq.map(c=>`<tr class="${ok&&Math.round(M.be)===c?'hl':''}"><td>${money(c)}${ok&&Math.round(M.be)===c?' (equilibrio)':c===Math.round(S.compra)?' (actual)':''}</td><td>${money(M.inc(c))}</td><td>${money(M.cost(c))}</td><td>${money(M.inc(c)-M.cost(c))}</td></tr>`).join('')+'</tbody>';
+ if(data){const rr=[0,.25,.5,.75,1].map(k=>Math.round(xmax*k/1e5)*1e5);if(ok)rr.push(M.be);rr.push(S.compra);const uq=[...new Set(rr.map(Math.round))].sort((a,b)=>a-b);
+  $('tbl').innerHTML='<thead><tr><th>Compra del equipo</th><th>Ingresos</th><th>Costos</th><th>Resultado</th></tr></thead><tbody>'+uq.map(c=>`<tr class="${ok&&Math.round(M.be)===c?'hl':''}"><td>${money(c)}${ok&&Math.round(M.be)===c?' (equilibrio)':c===Math.round(S.compra)?' (cargada)':''}</td><td>${money(M.inc(c))}</td><td>${money(M.cost(c))}</td><td>${money(M.inc(c)-M.cost(c))}</td></tr>`).join('')+'</tbody>'}else $('tbl').innerHTML='';
+ draw();
+}
+function updRest(){
+ const M=model(),data=hasData(M)&&S.touched,ok=data&&isFinite(M.be),inc=M.inc(S.compra),cost=M.cost(S.compra),r=inc-cost,n=Math.max(1,Math.round(S.n)||1);
+ const fmtBe=v=>!data?'—':ok?money(v):'No se alcanza';
+ // outputs
+ anim($('o1'),ok?M.be:0,fmtBe);anim($('o2'),ok?M.be/n:0,v=>ok?money(v):'—');anim($('o3'),ok?M.be/M.m:0,v=>ok?money(v):'—');
+ anim($('o4'),r,v=>data?(v>=0?'+':'')+money(v):'—');
+ $('wait').hidden=data;$('pdf2').disabled=!data;
+ // summary
+ const RW=rows(M,S.compra);
+ const tb=(rs,tit,tot)=>`<thead><tr><th>${tit}</th><th style="text-align:right;font-family:inherit;font-size:14px;color:var(--mut)">Total</th><th style="text-align:right;font-family:inherit;font-size:14px;color:var(--mut)">Por colportor</th></tr></thead><tbody>`+rs.map(([gp,l,v,d,inn])=>(gp?`<tr class="grp"><td colspan="3">${gp}</td></tr>`:'')+`<tr class="${inn?'':'ex'}"><td>${l}${d?`<small>${esc(d)}</small>`:''}</td><td>${money(v)}</td><td class="pc">${money(v/n)}</td></tr>`).join('')+`<tr class="tot"><td>Total incluido</td><td>${money(tot)}</td><td>${money(tot/n)}</td></tr></tbody>`;
+ $('tEg').innerHTML=tb(RW.EG,'Egresos',cost);$('tIn').innerHTML=tb(RW.IN,'Ingresos',inc);
+ $('resbox').className='resbox'+(r<0?' neg':'');$('resbox').innerHTML=`<span>${r>=0?'Superávit del campo':'Déficit del campo'}<br><small style="color:var(--mut)">${money(r/n)} por colportor</small></span><b>${(r>=0?'+':'')+money(r)}</b>`;
  // per 100
- const ref=ok?M.be:S.compra,c=Math.round(M.cp(ref)*10)/10,mg=Math.round(Math.max(0,S.pf-c-MOV-VIA)*10)/10;
- anim($('m100'),mg,v=>'$'+v.toLocaleString('es-AR',{maximumFractionDigits:1}));
- $('pf1').textContent=S.pf+'%';
- const segs=[[c,'Comisión','var(--coral)','#2A0A03'],[MOV,'Movilización','#FF9A85','#3A0D04'],[VIA,'Viáticos','#FFC9BD','#3A0D04'],[mg,'Margen','var(--t)','#032426'],[100-S.pf,'No es ingreso del campo','','']].filter(s=>s[0]>0);
- $('st').innerHTML=segs.map(s=>`<div class="${s[2]?'':'out'}" style="flex-grow:${s[0]};flex-basis:0;${s[2]?`background:${s[2]};color:${s[3]}`:''}"><b>$${s[0].toLocaleString('es-AR')}</b>${s[0]>=12?`<span>${s[1]}</span>`:''}</div>`).join('');
- $('stcap').textContent=segs.filter(s=>s[0]<12).map(s=>s[1]+' $'+s[0].toLocaleString('es-AR')).join(', ')+`. Fondo del campo: $${S.pf}`;
- // tramos
- const MV=S.modo==='mes'?mv(M.m):null,u=S.compra/M.m/(M.f||1);
- const inT=p=>MV?MV.map((v,i)=>[i+1,v/(M.f||1)]).filter(([i,x])=>tramo(x)===p):(tramo(u)===p?[[0,u]]:[]);
- const youTxt=p=>{const a=inT(p);if(!a.length)return '';return MV?(a.length===1?'Mes ':'Meses ')+a.map(x=>x[0]).join(', '):'Su equipo: '+u.toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR/mes'};
+ $('h100').hidden=!data||M.pf<=0;
+ if(data&&M.pf>0){const ref=ok?M.be:S.compra,c=Math.round(M.cp(ref)*10)/10,mg=Math.round(Math.max(0,M.pf-c-M.pmov-M.pvia)*10)/10;
+  anim($('m100'),mg,v=>'$'+nf(v,1));$('pf1').textContent=nf(M.pf)+'%';
+  const segs=[[c,'Comisión','var(--coral)','#2A0A03'],[M.pmov,'Movilización','#FF9A85','#3A0D04'],[M.pvia,'Viáticos','#FFC9BD','#3A0D04'],[mg,'Margen','var(--t)','#032426'],[Math.round((100-M.pf)*10)/10,'No es ingreso del campo','','']].filter(s=>s[0]>0);
+  $('st').innerHTML=segs.map(s=>`<div class="${s[2]?'':'out2'}" style="flex-grow:${s[0]};flex-basis:0;${s[2]?`background:${s[2]};color:${s[3]}`:''}"><b>$${nf(s[0],1)}</b>${s[0]>=12?`<span>${s[1]}</span>`:''}</div>`).join('');
+  $('stcap').textContent=segs.filter(s=>s[0]<12).map(s=>s[1]+' $'+nf(s[0],1)).join(', ')+'. Fondo del campo: $'+nf(M.pf,1)}
+ // stairs
+ const MV=S.modo==='mes'?mv(M.m):null,u=M.f>0?S.compra/M.m/M.f:0,can=M.f>0&&S.compra>0;
+ const inT=p=>!can?[]:MV?MV.map((v,i)=>[i+1,v/M.f]).filter(([i,x])=>tramo(x)===p):(tramo(u)===p?[[0,u]]:[]);
+ const youTxt=p=>{const a=inT(p);if(!a.length)return '';return MV?(a.length===1?'Mes ':'Meses ')+a.map(x=>x[0]).join(', '):'Su equipo: '+nf(u,1)+' FMR/mes'};
  $('stairs').innerHTML=[['Hasta 4,5 FMR',0],['4,6 a 6,5',5],['6,6 a 9,0',7],['Más de 9,0',9]].map(([l,p])=>`<div class="stair ${p?'':'z'} ${inT(p).length?'on':''}"><div class="blk" style="height:${p?18+p/9*72:(inT(p).length?40:22)}%"><span class="num">${p?p+'%':'Sin comisión'}</span><span class="you">${youTxt(p)}</span></div><div class="rg">${l}</div></div>`).join('');
  // subsidy
- const sm=Math.max(M.reint,M.tope,1);
- $('meter').className='meter'+(S.sub?'':' off');
- $('meter').innerHTML=[['Reintegro según porcentaje',M.reint,''],['Tope de la campaña',M.tope,'cap']].map(([l,v,k])=>`<div class="mt ${k}"><div class="l"><span>${l}</span><span>${money(v)}</span></div><div class="tr"><div class="f" style="width:${v/sm*100}%"></div></div></div>`).join('');
- $('svl').textContent=S.sub?'Subvención que recibe el campo':'Subvención excluida del cálculo';
- anim($('svn'),M.subvT,money);
- $('svn2').textContent=!S.sub?' El equilibrio se calcula solo con el fondo de estímulo.':M.reint>M.tope?' El tope recorta el reintegro.':` Quedan ${money(M.tope-M.reint)} de margen bajo el tope.`;
- // outputs
- anim($('o1'),ok?M.be:0,v=>ok?money(v):'No se alcanza');
- anim($('o2'),ok?M.be/Math.max(1,S.n):0,v=>ok?money(v):'—');
- anim($('o3'),ok?M.be/M.m:0,v=>ok?money(v):'—');
- anim($('o4'),cost,money);
- // summary tables
- const Cc=S.compra,n=Math.max(1,S.n),eff=Math.round(M.cp(Cc)*10)/10;
- const EG=[['Sueldo bruto',S.sueldo*M.m,S.meses+' × '+money(S.sueldo)],['Otros auxilios',S.aux,''],['Comisión',M.com(Cc),(S.modo==='mes'?eff+'% efectivo':eff+'%')],['Movilización',.05*Cc,'5%'],['Viáticos',.02*Cc,'2%'],['Escuela de colportores',S.esc,''],['Asambleas y visitas',S.asamb,''],['Ayudas e incentivos',S.ayudas,''],['Otros gastos',S.otros,'']];
- const IN=[['Fondo de estímulo',S.pf/100*Cc,S.pf+'% de '+mill(Cc)],['Subvención ACES',S.sub?M.subv:0,S.sub?'':'excluida']];
- const tb=(rows,tit,tot)=>`<thead><tr><th>${tit}</th><th style="text-align:right;font-family:inherit;font-size:14px;color:var(--mut)">Total</th><th style="text-align:right;font-family:inherit;font-size:14px;color:var(--mut)">Por colportor</th></tr></thead><tbody>`+rows.map(([l,v,d])=>`<tr><td>${l}${d?`<small>${esc(d)}</small>`:''}</td><td>${money(v)}</td><td class="pc">${money(v/n)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td>${money(tot)}</td><td>${money(tot/n)}</td></tr></tbody>`;
- $('tEg').className='st eg';$('tEg').innerHTML=tb(EG,'Egresos',cost);
- $('tIn').className='st in';$('tIn').innerHTML=tb(IN,'Ingresos',inc);
- $('resbox').className='resbox'+(r<0?' neg':'');$('resbox').innerHTML=`<span>${r>=0?'Superávit del campo':'Déficit del campo'}<br><small style="color:var(--mut)">${money(r/n)} por colportor</small></span><b>${(r>=0?'+':'')+money(r)}</b>`;
- syncCompra(M);
- draw();save();
+ const sm=Math.max(M.reint,M.tope,1);$('meter').className='meter'+(S.sub?'':' off');
+ $('meter').innerHTML=[['Reintegro según porcentaje ('+nf(S.psub)+'%)',M.reint,''],['Tope de la campaña ('+nf(S.ptope)+'% de un FMR por mes)',M.tope,'cap']].map(([l,v,k])=>`<div class="mt ${k}"><div class="l"><span>${l}</span><span>${money(v)}</span></div><div class="tr"><div class="f" style="width:${v/sm*100}%"></div></div></div>`).join('');
+ $('svl').textContent=S.sub?'Ayuda de ACES que recibe el campo':'Ayuda de ACES excluida del cálculo';anim($('svn'),M.subvT,money);
+ $('svn2').textContent=!S.sub?' El equilibrio se calcula sin esta ayuda.':M.f<=0?' Cargue el FMR para calcular el tope.':M.reint>M.tope?' El tope recorta el reintegro.':` Quedan ${money(M.tope-M.reint)} de margen bajo el tope.`;
+ syncForm(M);save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* form */
+const vfmt=(k,v)=>v?(+v).toLocaleString('es-AR',{maximumFractionDigits:2}):'';
+const inp=(k,ph,pct)=>{const i=`<input class="fi${pct?' pct':''}" id="f_${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ph||''}" value="${vfmt(k,S[k])}">`;return pct?`<span class="pw">${i}</span>`:i};
+const item=(ck,k,l,s,ph,pct,extra)=>`<div class="item ${on(ck)?'':'off'}" data-ck="${ck}"><input class="ck" type="checkbox" id="on_${ck}" ${on(ck)?'checked':''} aria-label="Incluir ${l}"><label for="${k?'f_'+k:'on_'+ck}">${l}${s?`<small>${s}</small>`:''}</label>${k?inp(k,ph,pct):`<span class="val" id="${extra}"></span>`}${k&&(pct||k==='sueldo')?`<span class="calc" id="c_${ck}"></span>`:''}</div>`;
+function buildForm(){
+ $('fInf').innerHTML=[['campo','Nombre del campo'],['asis','Nombre del asistente']].map(([k,l])=>`<label for="f_${k}">${l}<input class="fi" id="f_${k}" type="text" autocomplete="off" value="${esc(S[k])}"></label>`).join('');
+ $('fCamp').innerHTML=[['meses','Meses de campaña','','3'],['n','Cantidad de colportores','','8'],['fmr','Valor del FMR','en $, para tramos y tope ACES','1.000.000']].map(([k,l,s,ph])=>`<label for="f_${k}"><span>${l}${s?` <small>${s}</small>`:''}</span><input class="fi" id="f_${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: ${ph}" value="${vfmt(k,S[k])}"></label>`).join('');
+ $('fEg').innerHTML=`<div class="mod"><h4><span>Asistente base<small>monto fijo del período</small></span><b class="msub" id="s_base"></b></h4>${item('sueldo','sueldo','Sueldo bruto','por mes, se multiplica por los meses','$')}${item('aux','aux','Otros auxilios','total del período','$')}</div>
+ <div class="mod"><h4><span>Asistente variable<small>crece con la compra</small></span><b class="msub" id="s_var"></b></h4>${item('com','','Comisión por tramo','según compra ÷ FMR: 0%, 5%, 7% o 9%','','','comv')}${item('mov','pmov','Movilización','% de la compra','',1)}${item('via','pvia','Viáticos','% de la compra','',1)}</div>
+ <div class="mod"><h4><span>Gastos operativos<small>totales del período</small></span><b class="msub" id="s_gas"></b></h4>${item('esc','esc','Escuela de colportores','','$')}${item('asamb','asamb','Asambleas y visitas','','$')}${item('ayudas','ayudas','Ayudas e incentivos','','$')}${item('otros','otros','Otros gastos','','$')}</div>`;
+ $('fIn').innerHTML=`<div class="mod"><h4><span>Ingresos del campo<small>con la compra cargada</small></span><b class="msub" id="s_inc"></b></h4>${item('fondo','pf','Fondo de estímulo','% de las compras del equipo','',1)}
+ <div class="item ${S.sub?'':'off'}" data-ck="sub"><input class="ck" type="checkbox" id="on_sub" ${S.sub?'checked':''} aria-label="Incluir ayuda de ACES"><label for="f_psub">Ayuda de ACES<small>reintegro sobre el asistente base</small></label>${inp('psub','',1)}<span class="calc" id="c_sub"></span></div>
+ <div class="item ${S.sub?'':'off'}" data-ck="sub2"><span></span><label for="f_ptope">Tope de la ayuda<small>% de un FMR por mes</small></label>${inp('ptope','',1)}<span class="calc" id="c_tope"></span></div></div>`;
 }
 function renderCompra(){
- const m=Math.max(1,S.meses);
- $('m_total').checked=S.modo!=='mes';$('m_mes').checked=S.modo==='mes';
+ const m=M_();$('m_total').checked=S.modo!=='mes';$('m_mes').checked=S.modo==='mes';
  $('mhint').textContent=S.modo==='mes'?'Cada mes define su propio tramo de comisión según su compra dividida por el FMR.':'El tramo de comisión se mide con el promedio mensual: total dividido por los meses, dividido por el FMR.';
- if(S.modo==='mes'){S.mv=mv(m);$('cmp').innerHTML=S.mv.map((v,i)=>`<label for="mes_${i}"><span>Mes ${i+1} <small class="trm" id="tr_${i}"></small></span><input id="mes_${i}" type="number" inputmode="decimal" min="0" step="50000" value="${v}"></label>`).join('')}
- else $('cmp').innerHTML=`<label for="f_compra" style="grid-column:1/-1"><span>Compra total del equipo <small>todo el período</small></span><input id="f_compra" type="number" inputmode="decimal" min="0" step="50000" value="${Math.round(S.compra)}"></label>`;
+ if(S.modo==='mes'){S.mv=mv(m);$('cmp').innerHTML=S.mv.map((v,i)=>`<label for="mes_${i}"><span>Mes ${i+1} <small class="trm" id="tr_${i}"></small></span><input class="fi" id="mes_${i}" type="text" inputmode="decimal" autocomplete="off" value="${v?vfmt(0,v):''}"></label>`).join('')}
+ else $('cmp').innerHTML=`<label for="f_compra" style="grid-column:1/-1"><span>Compra total del equipo <small>todo el período, en $</small></span><input class="fi" id="f_compra" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 36.000.000" value="${vfmt(0,S.compra)}"></label>`;
 }
-function syncCompra(M){
+function syncForm(M){
  const a=document.activeElement;
- if(S.modo==='mes'){const v=mv(M.m);v.forEach((x,i)=>{const el=$('mes_'+i);if(el&&el!==a)el.value=x;const t=$('tr_'+i);if(t)t.textContent=M.f>0?(x/M.f).toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR, '+(tramo(x/M.f)?tramo(x/M.f)+'%':'sin comisión'):''})}
- else{const el=$('f_compra');if(el&&el!==a)el.value=Math.round(S.compra)}
+ if(S.modo==='mes'){mv(M.m).forEach((x,i)=>{const el=$('mes_'+i);if(el&&el!==a)el.value=x?vfmt(0,x):'';const t=$('tr_'+i);if(t)t.textContent=M.f>0?nf(x/M.f,1)+' FMR, '+(tramo(x/M.f)?tramo(x/M.f)+'%':'sin comisión'):''})}
+ else{const el=$('f_compra');if(el&&el!==a)el.value=vfmt(0,S.compra)}
+ const cc=S.compra,setc=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+ setc('c_sueldo',M.m+(M.m==1?' mes':' meses')+' × '+money(S.sueldo)+' = '+money(S.sueldo*M.m));
+ setc('c_mov',nf(S.pmov)+'% de '+money(cc)+' = '+money(S.pmov/100*cc));
+ setc('c_via',nf(S.pvia)+'% de '+money(cc)+' = '+money(S.pvia/100*cc));
+ setc('c_fondo',nf(S.pf)+'% de '+money(cc)+' = '+money(S.pf/100*cc));
+ setc('c_sub',nf(S.psub)+'% de '+money(M.sue+M.aux)+' = '+money(M.reint)+(M.reint>M.tope&&M.f>0?', recortado por el tope a '+money(M.subvT):''));
+ setc('c_tope',M.f>0?'Tope de la campaña: '+nf(S.ptope)+'% × FMR × '+M.m+' = '+money(M.tope):'Cargue el FMR para calcular el tope');
+ setc('s_base',money(M.sue+M.aux));setc('s_var',money(M.com(cc)+(M.pmov+M.pvia)/100*cc));setc('s_gas',money(M.gastos));setc('s_inc',money(M.inc(cc)));
+ const cv=$('comv');if(cv)cv.textContent=M.f<=0?'Cargue el FMR':S.compra>0?nf(M.cp(S.compra),1)+'% · '+money(M.com(S.compra)):'según la compra';
+ for(const el of document.querySelectorAll('.item[data-ck]')){const k=el.dataset.ck;el.classList.toggle('off',k.startsWith('sub')?!S.sub:!on(k))}
+ const os=$('on_sub');if(os)os.checked=S.sub;
 }
-function save(){try{localStorage.setItem('aces-pa',JSON.stringify(S))}catch(e){}}
-
-function buildFields(){
- $('fields').innerHTML=GROUPS.map(([t,fs])=>`<fieldset><legend>${t}</legend><div class="fields">${fs.map(([k,l,s,st,ty])=>`<label for="f_${k}"><span>${l}${s?` <small>${s}</small>`:''}</span><input id="f_${k}" ${ty?'type="text" autocomplete="off"':`type="number" inputmode="decimal" min="0" step="${st}"`} value="${esc(S[k])}"></label>`).join('')}</div></fieldset>`).join('');
-}
-buildFields();renderCompra();
-// quick access to the simulator
-for(const a of document.querySelectorAll('a.go'))a.addEventListener('click',e=>{e.preventDefault();$('simulador').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
- setTimeout(()=>{const f=$('f_compra')||$('mes_0');if(f){f.focus({preventScroll:true});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},RM.matches?0:650)});
-{const fab=$('fab');let pastHero=false,inSim=false;const set=()=>{const on=pastHero&&!inSim;fab.classList.toggle('on',on);fab.setAttribute('aria-hidden',on?'false':'true');fab.tabIndex=on?0:-1};
- const ioH=new IntersectionObserver(([e])=>{pastHero=!e.isIntersecting;set()});ioH.observe(document.querySelector('.top'));
- const ioS=new IntersectionObserver(([e])=>{inSim=e.isIntersecting;set()},{threshold:.15});ioS.observe($('simulador'))}
-$('cmpf').addEventListener('change',e=>{if(e.target.name==='modo'){if(e.target.value==='mes'&&S.modo!=='mes'){S.mv=Array(Math.max(1,S.meses)).fill(Math.round(S.compra/Math.max(1,S.meses)))}S.modo=e.target.value;renderCompra();update()}});
-$('cmp').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return;if(e.target.id==='f_compra')S.compra=v;else{const i=+e.target.id.slice(4);S.mv=mv(Math.max(1,S.meses));S.mv[i]=v;S.compra=S.mv.reduce((a,b)=>a+b,0)}update()});
-$('fields').addEventListener('input',e=>{const k=e.target.id.slice(2);if(e.target.type==='text'){S[k]=e.target.value;save();return}const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){S[k]=k==='meses'||k==='n'?Math.max(1,Math.round(v)):v;if(k==='meses')renderCompra();update()}});
-$('reset').addEventListener('click',()=>{S={...DEF,mv:[]};buildFields();renderCompra();update()});
+buildForm();renderCompra();
+$('form').addEventListener('input',e=>{const t=e.target,id=t.id;
+ if(t.type==='checkbox'||t.type==='radio')return;
+ if(!S.touched&&t.value.trim()){S.touched=true}
+ if(id==='f_campo'||id==='f_asis'){S[id.slice(2)]=t.value;save();return}
+ const v=pn(t.value);if(isNaN(v))return;
+ if(id==='f_compra')S.compra=v;
+ else if(id.startsWith('mes_')){const i=+id.slice(4);S.mv=mv(M_());S.mv[i]=v;S.compra=S.mv.reduce((a,b)=>a+b,0)}
+ else{const k=id.slice(2);S[k]=k==='meses'||k==='n'?Math.round(v):v;if(k==='meses'&&S.modo==='mes')renderCompra()}
+ update()});
+$('form').addEventListener('change',e=>{const t=e.target;
+ if(t.name==='modo'){if(t.value==='mes'&&S.modo!=='mes')S.mv=Array(M_()).fill(Math.round(S.compra/M_()));S.modo=t.value;renderCompra();update();return}
+ if(t.classList.contains('ck')){const k=t.id.slice(3);if(k==='sub')S.sub=t.checked;else S.on[k]=t.checked;update();return}
+ if(t.classList.contains('fi')&&t.id!=='f_campo'&&t.id!=='f_asis'){const v=pn(t.value);if(!isNaN(v)&&t.value.trim())t.value=vfmt(0,v)}});
+$('reset').addEventListener('click',()=>{S=structuredClone(DEF);EX.compra=36000000;buildForm();renderCompra();update();$('pmsg').textContent='Datos borrados.'});
 for(const id of ['sub','sub2'])$(id).addEventListener('change',e=>{S.sub=e.target.checked;update()});
-rng.addEventListener('input',()=>{setTotal(+rng.value);update()});
-rng2.addEventListener('input',()=>{setTotal(+rng2.value);update()});
+const setC=c=>{if(demo())EX.compra=c;else setTotal(c)};
+rng.addEventListener('input',()=>{setC(+rng.value);update()});
+rng2.addEventListener('input',()=>{setC(+rng2.value);update()});
 let drag=false;
-const setX=e=>{if(!X)return;const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(X.W/r.width);setTotal(Math.round(Math.max(0,Math.min(X.xmax,(px-X.pl)/(X.W-X.pl-X.pr)*X.xmax))/250000)*250000);update()};
+const setX=e=>{if(!X)return;const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(X.W/r.width);setC(Math.round(Math.max(0,Math.min(X.xmax,(px-X.pl)/(X.W-X.pl-X.pr)*X.xmax))/10000)*10000);update()};
 svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);setX(e)});
 svg.addEventListener('pointermove',e=>{if(drag)setX(e)});
 svg.addEventListener('pointerup',()=>drag=false);svg.addEventListener('pointercancel',()=>drag=false);
 const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+{const btn=$('menuBtn'),mn=$('menu');const close=()=>{mn.hidden=true;btn.setAttribute('aria-expanded','false')};
+ btn.addEventListener('click',e=>{e.stopPropagation();const o=mn.hidden;mn.hidden=!o;btn.setAttribute('aria-expanded',String(o));if(o){const cur=document.querySelector('#tabs a.on');for(const a of mn.querySelectorAll('a'))a.classList.toggle('on',!!cur&&a.getAttribute('href')===cur.getAttribute('href'));mn.querySelector('a').focus({preventScroll:true})}});
+ mn.addEventListener('click',e=>{if(e.target.closest('a'))close()});
+ document.addEventListener('click',e=>{if(!mn.hidden&&!e.target.closest('#menu'))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mn.hidden){close();btn.focus()}})}
+/* navigation */
+for(const a of document.querySelectorAll('a.go'))a.addEventListener('click',e=>{e.preventDefault();$('simulador').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
+ setTimeout(()=>{const f=$('f_compra')||$('mes_0');if(f){f.focus({preventScroll:true});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},RM.matches?0:650)});
+{const fab=$('fab');let pastHero=false,inSim=false;const set=()=>{const v=pastHero&&!inSim;fab.classList.toggle('on',v);fab.setAttribute('aria-hidden',v?'false':'true');fab.tabIndex=v?0:-1};
+ const ioH=new IntersectionObserver(([e])=>{pastHero=!e.isIntersecting;set()});ioH.observe(document.querySelector('.top'));
+ const ioS=new IntersectionObserver(([e])=>{inSim=e.isIntersecting;set()},{threshold:.1});ioS.observe($('simulador'))}
+{const tabs=[...document.querySelectorAll('#tabs a')],ids=tabs.map(a=>a.getAttribute('href').slice(1));const vis=new Map();
+ const ioT=new IntersectionObserver(es=>{for(const e of es)vis.set(e.target.id,e.intersectionRatio);let best=null,br=0;for(const id of ids){const r=vis.get(id)||0;if(r>br){br=r;best=id}}
+  tabs.forEach(a=>{const o=a.getAttribute('href').slice(1)===best;if(o!==a.classList.contains('on')){a.classList.toggle('on',o);if(o){const sc=a.parentElement;sc.scrollTo({left:Math.max(0,a.offsetLeft-16),behavior:RM.matches?'auto':'smooth'})}}})},{threshold:[0,.15,.3,.5,.75]});
+ ids.forEach(id=>ioT.observe($(id)))}
 /* ---------- informe PDF ---------- */
 let DL;
 try{window.claude?.use?.('downloads').then(d=>{DL=d}).catch(()=>{DL=null})}catch(e){DL=null}
@@ -631,21 +741,21 @@ function buildPdf(){
  let y=40;d.setFontSize(9.5);
  const dato=(lbl,val,x)=>{col(C.mut);d.setFont('helvetica','normal');d.text(lbl,x,y);col(C.deep);d.setFont('helvetica','bold');d.text(val,x,y+5)};
  dato('Campo',S.campo||'—',L);dato('Asistente',S.asis||'—',L+52);
- dato('Campaña',S.meses+(S.meses==1?' mes':' meses')+' · '+S.n+' colportores',L+104);
+ dato('Campaña',M.m+(M.m==1?' mes':' meses')+' · '+Math.max(1,Math.round(S.n)||1)+' colportores',L+104);
  dato('Fecha',now.toLocaleDateString('es-AR'),L+156);
  // hero box
  y=54;col(C.soft,'fill');d.roundedRect(L,y,W,34,3,3,'F');
  col(C.mut);d.setFont('helvetica','normal');d.setFontSize(9.5);
- d.text('Compra mínima del equipo para autofinanciarse'+(S.sub?' (con subvención ACES)':' (sin subvención ACES)'),L+6,y+8);
+ d.text('Compra mínima del equipo para autofinanciarse'+(S.sub?' (con ayuda de ACES)':' (sin ayuda de ACES)'),L+6,y+8);
  const ok=isFinite(M.be);
  col(C.inc);d.setFont('helvetica','bold');d.setFontSize(26);d.text(ok?pm(M.be):'No se alcanza',L+6,y+20);
  const r=M.inc(S.compra)-M.cost(S.compra);
- const sub3=[['Por colportor',ok?pm(M.be/Math.max(1,S.n)):'—',C.deep],['Por mes',ok?pm(M.be/M.m):'—',C.deep],['Resultado con la compra actual',(r>=0?'+':'')+pm(r),r>=0?C.inc:C.cost]];
+ const sub3=[['Por colportor',ok?pm(M.be/Math.max(1,Math.round(S.n)||1)):'—',C.deep],['Por mes',ok?pm(M.be/M.m):'—',C.deep],['Resultado con la compra actual',(r>=0?'+':'')+pm(r),r>=0?C.inc:C.cost]];
  sub3.forEach(([l,v,c],i)=>{const x=L+100+i*0;});
  d.setFontSize(9);
  [[L+6,sub3[0]],[L+52,sub3[1]],[L+98,sub3[2]]].forEach(([x,[l,v,c]])=>{col(C.mut);d.setFont('helvetica','normal');d.text(l,x,y+27);col(c);d.setFont('helvetica','bold');d.setFontSize(11);d.text(v,x,y+32);d.setFontSize(9)});
  if(isFinite(M.be)&&isFinite(Mo.be)){col(C.mut);d.setFont('helvetica','normal');d.setFontSize(8.5);
-  const t=S.sub?'Sin subvención: '+pm(Mo.be)+' (+'+pmm(Mo.be-M.be)+')':'Con subvención: '+pm(Mo.be)+' (-'+pmm(M.be-Mo.be)+')';
+  const t=S.sub?'Sin ayuda ACES: '+pm(Mo.be)+' (+'+pmm(Mo.be-M.be)+')':'Con subvención: '+pm(Mo.be)+' (-'+pmm(M.be-Mo.be)+')';
   d.text(t,R-6,y+8,{align:'right'})}
  // chart
  y=98;col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text('Ingresos y costos según la compra del equipo',L,y);
@@ -676,12 +786,13 @@ function buildPdf(){
  // tables
  y=gy+gh+14;
  const c=S.compra,cp=Math.round(M.cp(c)*10)/10;
- const costs=[['Sueldo bruto ('+S.meses+' × '+pm(S.sueldo)+')',S.sueldo*M.m],['Otros auxilios',S.aux],['Comisión ('+String(cp).replace('.',',')+'%'+(S.modo==='mes'?' efectivo':'')+')',M.com(c)],['Movilización (5%)',.05*c],['Viáticos (2%)',.02*c],['Escuela de colportores',S.esc],['Asambleas y visitas',S.asamb],['Ayudas e incentivos',S.ayudas],['Otros gastos',S.otros]];
- const incs=[['Fondo de estímulo ('+S.pf+'% de '+pmm(c)+')',S.pf/100*c],['Subvención ACES'+(S.sub?'':' (excluida)'),S.sub?M.subv:0]];
+ const RW=rows(M,c),lab=([g,l,v,dd])=>l+(dd?' ('+dd.replace('−','-')+')':'');
+ const costs=RW.EG.filter(r=>r[4]).map(r=>[lab(r),r[2]]),incs=RW.IN.filter(r=>r[4]).map(r=>[lab(r),r[2]]);
+ const excl=[...RW.EG,...RW.IN].filter(r=>!r[4]).map(r=>r[1]);
  const table=(x,w,title,rows,total,tc)=>{let yy=y;col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text(title,x,yy);yy+=6;d.setFontSize(9);
   rows.forEach(([l,v])=>{d.setFont('helvetica','normal');col(C.deep);d.text(l,x,yy);d.text(pm(v),x+w,yy,{align:'right'});col(C.line,'draw');d.setLineWidth(.2);d.line(x,yy+1.8,x+w,yy+1.8);yy+=6});
   col(tc,'draw');d.setLineWidth(.6);d.line(x,yy-2.6,x+w,yy-2.6);d.setFont('helvetica','bold');col(tc);d.text('Total',x,yy+2);d.text(pm(total),x+w,yy+2,{align:'right'});return yy+2};
- const e1=table(L,86,'Costos con la compra actual',costs,M.cost(c),C.cost);
+ const e1=table(L,86,'Egresos con la compra cargada',costs,M.cost(c),C.cost);
  let e2=table(L+W-86,86,'Ingresos del campo',incs,M.inc(c),C.inc);
  // result + per 100 under ingresos
  let yy=e2+10;const x2=L+W-86;
@@ -689,15 +800,15 @@ function buildPdf(){
  col(C.deep);d.setFont('helvetica','normal');d.setFontSize(9);d.text(r>=0?'Superávit del campo':'Déficit del campo',x2+4,yy+2.6);
  col(r>=0?C.inc:C.cost);d.setFont('helvetica','bold');d.setFontSize(13);d.text((r>=0?'+':'')+pm(r),x2+82,yy+3,{align:'right'});
  yy+=17;col(C.deep);d.setFontSize(9.5);d.setFont('helvetica','bold');
- const ref=ok?M.be:c,cq=Math.round(M.cp(ref)*10)/10,mg=Math.round(Math.max(0,S.pf-cq-7)*10)/10;
+ const ref=ok?M.be:c,cq=Math.round(M.cp(ref)*10)/10,mg=Math.round(Math.max(0,M.pf-cq-M.pmov-M.pvia)*10)/10;
  d.text('De cada $100 de compra, quedan $'+String(mg).replace('.',',')+' de margen',x2,yy);
- const segs=[[cq,C.cost],[5,[255,154,133]],[2,[255,201,189]],[mg,C.t]];let sx=x2;yy+=3;
- segs.forEach(([v,cc])=>{if(v<=0)return;const ww=86*v/S.pf;d.setFillColor(...cc);d.rect(sx,yy,ww,6,'F');d.setFontSize(7.5);col(v===mg?[3,40,42]:[255,255,255]);if(ww>6)d.text('$'+String(v).replace('.',','),sx+1.2,yy+4.2);sx+=ww});
- col(C.mut);d.setFont('helvetica','normal');d.setFontSize(7.5);d.text('Comisión · movilización · viáticos · margen (sobre el '+S.pf+'% del fondo)',x2,yy+10);
+ const segs=[[cq,C.cost],[M.pmov,[255,154,133]],[M.pvia,[255,201,189]],[mg,C.t]];let sx=x2;yy+=3;
+ segs.forEach(([v,cc])=>{if(v<=0)return;const ww=86*v/Math.max(M.pf,.01);d.setFillColor(...cc);d.rect(sx,yy,ww,6,'F');d.setFontSize(7.5);col(v===mg?[3,40,42]:[255,255,255]);if(ww>6)d.text('$'+String(v).replace('.',','),sx+1.2,yy+4.2);sx+=ww});
+ col(C.mut);d.setFont('helvetica','normal');d.setFontSize(7.5);d.text('Comisión · movilización · viáticos · margen (sobre el '+String(M.pf).replace('.',',')+'% del fondo)',x2,yy+10);
  // supuestos
  let ys=Math.max(e1,yy+10)+12;
  col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text('Supuestos',L,ys);ys+=6;d.setFont('helvetica','normal');d.setFontSize(9);col(C.mut);
- const sup='FMR '+pm(S.fmr)+' · Compra: '+(S.modo==='mes'?'mes a mes ('+mv(M.m).map(v=>pmm(v)).join(', ')+'), comisión efectiva '+String(cp).replace('.',',')+'%':'total del período, tramo '+(c/M.m/(M.f||1)).toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR/mes, '+cp+'%')+' · Fondo de estímulo '+S.pf+'% · Subvención ACES '+(S.sub?S.psub+'% del sueldo y auxilios, tope '+S.ptope+'% de un FMR por mes':'excluida del cálculo')+'. Tramos: hasta 4,5 FMR sin comisión; 4,6 a 6,5 FMR, 5%; 6,6 a 9,0 FMR, 7%; más de 9,0 FMR, 9%.';
+ const sup='FMR '+pm(S.fmr)+' · Compra: '+(S.modo==='mes'?'mes a mes ('+mv(M.m).map(v=>pmm(v)).join(', ')+'), comisión efectiva '+String(cp).replace('.',',')+'%':'total del período, tramo '+(c/M.m/(M.f||1)).toLocaleString('es-AR',{maximumFractionDigits:1})+' FMR/mes, '+cp+'%')+' · Fondo de estímulo '+String(S.pf).replace('.',',')+'% · Ayuda de ACES '+(S.sub?String(S.psub).replace('.',',')+'% del asistente base, tope '+String(S.ptope).replace('.',',')+'% de un FMR por mes':'excluida del cálculo')+(excl.length?'. No incluidos en el cálculo: '+excl.join(', '):'')+'. Tramos: hasta 4,5 FMR sin comisión; 4,6 a 6,5 FMR, 5%; 6,6 a 9,0 FMR, 7%; más de 9,0 FMR, 9%.';
  const lines=d.splitTextToSize(sup,W);d.text(lines,L,ys);ys+=lines.length*4.2+6;
  // observaciones
  col(C.deep);d.setFont('helvetica','bold');d.setFontSize(11.5);d.text('Observaciones de la junta',L,ys);ys+=3;
@@ -709,7 +820,7 @@ function buildPdf(){
  return d;
 }
 async function doPdf(msgId){
- const msg=$(msgId);msg.textContent='Preparando el informe…';
+ const msg=$(msgId);if(!hasData(model())){msg.textContent='Cargue primero los datos del campo.';return}msg.textContent='Preparando el informe…';
  try{await loadPdf()}catch(e){msg.textContent='No se pudo cargar el generador de PDF. Revise la conexión e intente de nuevo.';return}
  const doc=buildPdf(),name='Autofinanciamiento'+(S.campo?' - '+S.campo.replace(/[\\/:*?"<>|]/g,''):'')+'.pdf';
  if(DL===undefined&&window.claude?.use){try{DL=await window.claude.use('downloads')}catch(e){DL=null}}
@@ -719,6 +830,7 @@ async function doPdf(msgId){
 }
 $('pdf').addEventListener('click',()=>doPdf('pmsg'));
 $('pdf2').addEventListener('click',()=>doPdf('pmsg2'));
+$('pdf3').addEventListener('click',()=>doPdf('pmsg3'));
 
 const LOGOPDF='data:image/jpeg;base64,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';
 update();
